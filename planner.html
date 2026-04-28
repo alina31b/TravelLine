@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Планировщик путешествий — TravelLine</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .page-hero {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 32px;
+            padding: 3rem 2rem;
+            margin: 2rem 0;
+            text-align: center;
+            color: white;
+        }
+        .page-hero h1 {
+            color: white;
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+        }
+        .page-hero p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .planner-layout {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+            align-items: start;
+        }
+        .left-column {
+            position: sticky;
+            top: 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        .trip-form-card, .saved-trips-section, .timeline-section {
+            background: white;
+            border-radius: 28px;
+            padding: 1.8rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        h3 {
+            color: #065f46;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .input-group { margin-bottom: 1.2rem; }
+        input, select, textarea {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 16px;
+            background: #f8fafc;
+            font-size: 0.95rem;
+        }
+        input:focus, select:focus {
+            border-color: #10b981;
+            outline: none;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(16,185,129,0.1);
+        }
+        .btn-primary {
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 60px;
+            padding: 0.9rem 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+        }
+        .btn-primary:hover { background: #059669; transform: translateY(-2px); }
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #10b981;
+            border-radius: 60px;
+            padding: 0.7rem 1.2rem;
+            cursor: pointer;
+        }
+        .btn-small { padding: 0.5rem 1rem; font-size: 0.85rem; }
+        
+        .trips-list { max-height: 450px; overflow-y: auto; }
+        .trip-item {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+        .trip-item:hover { background: #f0fdf4; transform: translateX(3px); }
+        .trip-item.active { background: #f0fdf4; border-color: #10b981; }
+        .trip-name { font-weight: 700; color: #065f46; }
+        .delete-trip { float: right; background: none; border: none; color: #ef4444; cursor: pointer; }
+        
+        .day-card {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+        }
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .day-title { font-weight: 700; color: #10b981; }
+        .day-section {
+            margin-top: 1rem;
+            padding: 0.8rem;
+            background: white;
+            border-radius: 16px;
+        }
+        .day-section h4 {
+            font-size: 0.9rem;
+            color: #065f46;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .activity-item {
+            display: flex;
+            justify-content: space-between;
+            background: #f1f5f9;
+            padding: 0.4rem 0.8rem;
+            border-radius: 40px;
+            margin: 0.25rem 0;
+        }
+        .add-activity {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        .add-activity button, .ticket-selector button {
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 0.5rem;
+            cursor: pointer;
+        }
+        .ticket-selector {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .ticket-selector select { flex: 3; }
+        .ticket-selector button { flex: 1; }
+        .bought-ticket {
+            background: #fef9e3;
+            border-left: 4px solid #fbbf24;
+            padding: 0.5rem;
+            margin-top: 0.5rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .print-ticket-btn {
+            background: none;
+            border: none;
+            color: #10b981;
+            cursor: pointer;
+        }
+        .add-day-wrapper { margin-top: 1rem; text-align: center; }
+        .add-day-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+        .add-day-btn:hover { background: #f0fdf4; border-color: #10b981; color: #10b981; }
+        .save-plan-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 60px;
+            padding: 0.8rem 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+            width: 100%;
+        }
+        .empty-timeline { text-align: center; padding: 3rem; color: #94a3b8; }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
+            z-index: 10001;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 32px;
+            max-width: 500px;
+            width: 90%;
+            padding: 0;
+            overflow: hidden;
+        }
+        .modal-header {
+            background: linear-gradient(135deg, #10b981, #059669);
+            padding: 1.5rem;
+            text-align: center;
+            color: white;
+        }
+        .modal-header h2 { color: white; margin: 0; font-size: 1.3rem; }
+        .modal-body { padding: 1.8rem; }
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1.2rem;
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: white;
+            opacity: 0.8;
+        }
+        .toast-notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #10b981;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @media (max-width: 900px) {
+            .planner-layout { grid-template-columns: 1fr; }
+            .left-column { position: static; }
+        }
+    </style>
+</head>
+<body>
+    <div id="header-placeholder"></div>
+
+    <main class="container">
+        <section class="page-hero">
+            <h1><i class="fas fa-map-marked-alt"></i> Планировщик путешествий</h1>
+            <p>Создавайте маршруты, бронируйте отели, покупайте билеты и управляйте своими поездками</p>
+        </section>
+
+        <div class="planner-layout">
+            <div class="left-column">
+                <div class="trip-form-card">
+                    <h3><i class="fas fa-plus-circle"></i> Новая поездка</h3>
+                    <div class="input-group"><input type="text" id="trip-name" placeholder="Название поездки"></div>
+                    <div class="input-group"><input type="text" id="destination" placeholder="Куда? (город, страна)"></div>
+                    <div class="input-group"><input type="date" id="start-date"></div>
+                    <div class="input-group"><input type="date" id="end-date"></div>
+                    <div class="input-group"><input type="text" id="budget" placeholder="Бюджет (₽)" oninput="formatBudgetInput(this)"></div>
+                    <button id="create-trip" class="btn-primary"><i class="fas fa-save"></i> Создать план</button>
+                    <div class="quick-route" style="margin-top:1rem; padding-top:1rem; border-top:1px solid #e2e8f0;">
+                        <label><i class="fas fa-route"></i> Готовый маршрут:</label>
+                        <select id="select-route-template" style="margin-top:0.5rem;"></select>
+                        <button id="load-route-btn" class="btn-outline btn-small" style="width:100%; margin-top:0.5rem;">Загрузить маршрут</button>
+                    </div>
+                </div>
+                <div class="saved-trips-section">
+                    <h3><i class="fas fa-suitcase"></i> Мои поездки</h3>
+                    <div id="saved-trips-list" class="trips-list"></div>
+                </div>
+            </div>
+            <div class="timeline-section">
+                <h3><i class="fas fa-calendar-week"></i> <span id="selected-trip-name">Детали поездки</span></h3>
+                <div id="timeline-container"></div>
+                <button id="save-plan-btn" class="save-plan-btn"><i class="fas fa-save"></i> Сохранить план</button>
+            </div>
+        </div>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <!-- Модальное окно для покупки билета -->
+    <div id="ticket-modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal('ticket-modal')">&times;</span>
+            <div class="modal-header">
+                <i class="fas fa-ticket-alt" style="font-size: 1.8rem;"></i>
+                <h2>Оформление билета</h2>
+            </div>
+            <div class="modal-body">
+                <form id="ticket-form">
+                    <input type="hidden" id="ticket-day-index">
+                    <input type="hidden" id="ticket-flight-data">
+                    <div class="input-group"><input type="text" id="passenger-name" placeholder="ФИО пассажира" required></div>
+                    <div class="input-group"><input type="text" id="passenger-passport" placeholder="Номер паспорта" required></div>
+                    <div class="input-group"><input type="date" id="passenger-birth" placeholder="Дата рождения" required></div>
+                    <div class="input-group"><input type="email" id="passenger-email" placeholder="Email для отправки" required></div>
+                    <button type="submit" class="btn-primary btn-block">Оформить и добавить билет</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        const allRoutes = [
+            { id:1, name:"Золотое кольцо России", country:"Россия", days:7, price:25000, program:["Сергиев Посад","Переславль-Залесский","Ростов Великий","Ярославль","Кострома","Суздаль","Владимир"] },
+            { id:2, name:"Париж и замки Луары", country:"Франция", days:8, price:65000, program:["Прибытие в Париж","Эйфелева башня","Лувр","Замок Шамбор","Замок Шенонсо","Замок Амбуаз","Свободный день","Вылет"] },
+            { id:3, name:"Токио — Киото — Осака", country:"Япония", days:10, price:120000, program:["Токио: Сибуя","Токио: Асакуса","Токио: Disneyland","Киото: храмы","Киото: гейши","Киото: Фусими","Осака: замок","Осака: еда","Свободный день","Вылет"] },
+            { id:4, name:"Запад США: парки и каньоны", country:"США", days:12, price:150000, program:["Лас-Вегас","Зайон","Брайс-Каньон","Гранд-Каньон","Монумент Вэлли","Моаб","Каньонлендс","Солт-Лейк-Сити","Йеллоустоун","Йеллоустоун","Возвращение","Вылет"] },
+            { id:5, name:"Италия: Рим — Флоренция — Венеция", country:"Италия", days:9, price:70000, program:["Рим: Колизей","Рим: Ватикан","Рим: фонтаны","Флоренция: Давид","Флоренция: собор","Флоренция: Уффици","Венеция: каналы","Венеция: Сан-Марко","Вылет"] },
+            { id:6, name:"Таиланд: Бангкок и острова", country:"Таиланд", days:14, price:95000, program:["Бангкок: храмы","Бангкок: плавучий рынок","Аютия","Пхукет","Пхи-Пхи","Краби","Краби","Краби","Свободный день","Свободный день","Бангкок","Бангкок","Шопинг","Вылет"] },
+            { id:7, name:"Лондон и Шотландия", country:"Великобритания", days:10, price:85000, program:["Лондон: Биг-Бен","Лондон: Тауэр","Лондон: музеи","Поезд в Эдинбург","Эдинбург: замок","Шотландское высокогорье","Лох-Несс","Глазго","Возвращение в Лондон","Вылет"] },
+            { id:8, name:"Дубай и Абу-Даби", country:"ОАЭ", days:7, price:80000, program:["Дубай: Бурдж-Халифа","Дубай: аквапарк","Дубай: сафари","Абу-Даби: мечеть","Абу-Даби: Лувр","Феррари-Уорлд","Вылет"] },
+            { id:9, name:"Бали: райский остров", country:"Индонезия", days:12, price:110000, program:["Кута","Семиньяк","Убуд","Убуд: храмы","Танах Лот","Вулкан Батур","Нуса-Дуа","Остров Ченинган","Свободный день","Свободный день","Свободный день","Вылет"] },
+            { id:10, name:"Норвегия: фьорды", country:"Норвегия", days:8, price:95000, program:["Осло","Берген","Согне-фьорд","Гейрангер-фьорд","Тролльярд","Олесунн","Возвращение в Осло","Вылет"] },
+            { id:11, name:"Португалия: Лиссабон и Алгарве", country:"Португалия", days:9, price:55000, program:["Лиссабон","Лиссабон","Синтра","Кашкайш","Алгарве","Алгарве","Алгарве","Лиссабон","Вылет"] },
+            { id:12, name:"Марокко: Марракеш и Сахара", country:"Марокко", days:10, price:65000, program:["Марракеш","Марракеш","Сады Мажорель","Пустыня Сахара","Сахара: лагерь","Возвращение","Фес","Фес","Касабланка","Вылет"] }
+        ];
+        
+        const allHotels = [
+            { id:1, name:"Ritz Paris", city:"Париж", price:45000 },
+            { id:2, name:"Hotel de Crillon", city:"Париж", price:38000 },
+            { id:3, name:"Park Hyatt Tokyo", city:"Токио", price:35000 },
+            { id:4, name:"Grand Hotel Roma", city:"Рим", price:25000 },
+            { id:5, name:"The Savoy London", city:"Лондон", price:38000 },
+            { id:6, name:"Burj Al Arab", city:"Дубай", price:80000 }
+        ];
+        
+        const ticketsDB = {
+            "Париж": [{ airline:"Air France", price:18500, flight:"AF101" }, { airline:"Aeroflot", price:16500, flight:"SU245" }],
+            "Рим": [{ airline:"Italian Airlines", price:14500, flight:"AZ300" }, { airline:"Aeroflot", price:15500, flight:"SU402" }],
+            "Токио": [{ airline:"Japan Airlines", price:65000, flight:"JL400" }, { airline:"Aeroflot", price:62000, flight:"SU260" }],
+            "Лондон": [{ airline:"British Airways", price:22000, flight:"BA877" }],
+            "Дубай": [{ airline:"Emirates", price:28000, flight:"EK132" }]
+        };
+        
+        const suggestedActivities = {
+            "Париж": ["Эйфелева башня", "Лувр", "Монмартр", "Версаль", "Круиз по Сене"],
+            "Рим": ["Колизей", "Ватикан", "Фонтан Треви", "Пантеон"],
+            "Токио": ["Храм Сэнсодзи", "Сибуя", "Акихабара", "Императорский дворец"]
+        };
+        
+        function getActivitiesForCity(city) {
+            for (let key in suggestedActivities) {
+                if (city.toLowerCase().includes(key.toLowerCase())) return suggestedActivities[key];
+            }
+            return ["Экскурсия", "Музей", "Парк", "Шопинг"];
+        }
+
+        let currentTrips = [];
+        let currentTripId = null;
+        let currentTicketDay = null;
+        let currentTicketFlight = null;
+
+        function loadTrips() {
+            const saved = localStorage.getItem('userTrips');
+            if (saved) {
+                currentTrips = JSON.parse(saved);
+            } else {
+                currentTrips = [{
+                    id: Date.now(),
+                    name: "Романтический Париж",
+                    destination: "Париж, Франция",
+                    startDate: "2026-06-15",
+                    endDate: "2026-06-22",
+                    budget: 85000,
+                    days: [{ day:1, hotel: "Ritz Paris", transport: "", tickets: [], activities: ["Эйфелева башня"] }]
+                }];
+                saveTrips();
+            }
+            renderTripsList();
+        }
+        
+        function saveTrips() { localStorage.setItem('userTrips', JSON.stringify(currentTrips)); }
+        
+        function formatBudgetInput(input) {
+            let val = input.value.replace(/\s/g, '');
+            if (!isNaN(val) && val !== '') input.value = Number(val).toLocaleString('ru-RU');
+            else input.value = '';
+        }
+        
+        function parseBudget(val) { return parseInt(val.replace(/\s/g, '')) || 0; }
+
+        function renderTripsList() {
+            const container = document.getElementById('saved-trips-list');
+            if (!container) return;
+            if (currentTrips.length === 0) { container.innerHTML = '<div class="empty-timeline">Нет поездок</div>'; return; }
+            container.innerHTML = currentTrips.map(trip => `
+                <div class="trip-item ${currentTripId === trip.id ? 'active' : ''}" data-id="${trip.id}">
+                    <div class="trip-name">${escapeHtml(trip.name)} <button class="delete-trip" data-id="${trip.id}"><i class="fas fa-trash-alt"></i></button></div>
+                    <div><i class="fas fa-map-marker-alt"></i> ${escapeHtml(trip.destination)}</div>
+                    <div><i class="far fa-calendar-alt"></i> ${trip.startDate || '?'} — ${trip.endDate || '?'}</div>
+                    <div><i class="fas fa-coins"></i> ${(trip.budget || 0).toLocaleString()} ₽</div>
+                </div>
+            `).join('');
+            document.querySelectorAll('.trip-item').forEach(el => {
+                el.addEventListener('click', (e) => { if (!e.target.closest('.delete-trip')) selectTrip(parseInt(el.dataset.id)); });
+            });
+            document.querySelectorAll('.delete-trip').forEach(btn => {
+                btn.addEventListener('click', (e) => { e.stopPropagation(); deleteTrip(parseInt(btn.dataset.id)); });
+            });
+        }
+        
+        function selectTrip(id) {
+            currentTripId = id;
+            const trip = currentTrips.find(t => t.id === id);
+            if (trip) {
+                document.getElementById('selected-trip-name').textContent = trip.name;
+                renderTimeline(trip);
+            }
+            renderTripsList();
+        }
+        
+        function renderTimeline(trip) {
+            const container = document.getElementById('timeline-container');
+            if (!container) return;
+            if (!trip.days || trip.days.length === 0) {
+                container.innerHTML = `<div class="empty-timeline">Нет дней. <button class="btn-primary btn-small" onclick="addNewDay()">+ Добавить день</button></div>`;
+                return;
+            }
+            let html = '';
+            for (let idx = 0; idx < trip.days.length; idx++) {
+                const day = trip.days[idx];
+                html += `
+                <div class="day-card">
+                    <div class="day-header"><span class="day-title"><i class="fas fa-sun"></i> День ${idx+1}</span><button class="btn-icon-sm" onclick="deleteDay(${idx})" style="background:none; border:none; color:#ef4444; cursor:pointer;"><i class="fas fa-trash-alt"></i></button></div>
+                    <div class="day-section">
+                        <h4><i class="fas fa-hotel"></i> Отель</h4>
+                        <div style="display:flex; gap:0.5rem;">
+                            <select id="hotel-select-${idx}" style="flex:2" data-day="${idx}" data-hotel-city="${trip.destination}">
+                                <option value="">-- Выберите отель --</option>
+                                ${allHotels.map(h => `<option value="${h.name}" data-city="${h.city}">${h.name} (${h.city}, ${h.price}₽/ночь)</option>`).join('')}
+                                <option value="custom">-- Другой вариант (введите в поле) --</option>
+                            </select>
+                            <input type="text" id="hotel-custom-${idx}" placeholder="Или введите свой отель" value="${escapeHtml(day.hotel || '')}" data-day="${idx}">
+                        </div>
+                    </div>
+                    <div class="day-section">
+                        <h4><i class="fas fa-plane"></i> Билеты</h4>
+                        <div class="ticket-selector">
+                            <select id="ticket-select-${idx}">
+                                <option value="">-- Выбрать рейс --</option>
+                                ${getAvailableTickets(trip.destination).map(t => `<option value='${JSON.stringify(t)}'>${t.airline} ${t.flight} — ${t.price.toLocaleString()}₽</option>`).join('')}
+                            </select>
+                            <button onclick="openTicketModal(${idx})"><i class="fas fa-shopping-cart"></i> Купить</button>
+                        </div>
+                        <div id="tickets-list-${idx}">
+                            ${(day.tickets || []).map(t => `
+                                <div class="bought-ticket">
+                                    <div><strong>${t.flight}</strong> ${t.airline}<br>Пассажир: ${t.passengerName}<br>Цена: ${t.price.toLocaleString()}₽</div>
+                                    <button class="print-ticket-btn" onclick="printTicket(${idx}, '${t.id}')"><i class="fas fa-print"></i></button>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <input type="text" id="transport-${idx}" placeholder="Другой транспорт" value="${escapeHtml(day.transport || '')}" style="margin-top:0.5rem;">
+                    </div>
+                    <div class="day-section">
+                        <h4><i class="fas fa-hiking"></i> Активности</h4>
+                        <div id="activities-list-${idx}">${(day.activities || []).map((act, aidx) => `<div class="activity-item"><span>${escapeHtml(act)}</span><button class="btn-icon-sm" onclick="removeActivity(${idx}, ${aidx})" style="background:none; border:none; color:#ef4444; cursor:pointer;"><i class="fas fa-times"></i></button></div>`).join('')}</div>
+                        <div class="add-activity">
+                            <select id="suggest-act-${idx}"><option value="">-- Предложенные --</option>${getActivitiesForCity(trip.destination).map(a => `<option value="${a}">${a}</option>`).join('')}</select>
+                            <input type="text" id="custom-act-${idx}" placeholder="Своя активность">
+                            <button onclick="addActivity(${idx})">+</button>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }
+            html += `<div class="add-day-wrapper"><button class="add-day-btn" onclick="addNewDay()"><i class="fas fa-plus-circle"></i> Добавить день</button></div>`;
+            container.innerHTML = html;
+            
+            for (let i = 0; i < trip.days.length; i++) {
+                const hotelSelect = document.getElementById(`hotel-select-${i}`);
+                const hotelCustom = document.getElementById(`hotel-custom-${i}`);
+                const transportInput = document.getElementById(`transport-${i}`);
+                
+                if (hotelSelect) {
+                    if (trip.days[i]?.hotel) {
+                        const hotelExists = allHotels.some(h => h.name === trip.days[i].hotel);
+                        if (hotelExists) {
+                            hotelSelect.value = trip.days[i].hotel;
+                        } else {
+                            hotelSelect.value = 'custom';
+                            hotelCustom.value = trip.days[i].hotel;
+                        }
+                    }
+                    
+                    const newSelect = hotelSelect.cloneNode(true);
+                    hotelSelect.parentNode.replaceChild(newSelect, hotelSelect);
+                    const finalSelect = document.getElementById(`hotel-select-${i}`);
+                    
+                    finalSelect.addEventListener('change', function(e) {
+                        const selectedOption = e.target.options[e.target.selectedIndex];
+                        const selectedCity = selectedOption.getAttribute('data-city');
+                        const selectedValue = e.target.value;
+                        const dayIdx = parseInt(e.target.getAttribute('data-day'));
+                        const tripObj = currentTrips.find(t => t.id === currentTripId);
+                        
+                        if (tripObj && tripObj.days[dayIdx]) {
+                            if (selectedValue === 'custom') {
+                                tripObj.days[dayIdx].hotel = '';
+                                const customInput = document.getElementById(`hotel-custom-${dayIdx}`);
+                                if (customInput) {
+                                    customInput.value = '';
+                                    customInput.focus();
+                                }
+                            } else if (selectedValue) {
+                                tripObj.days[dayIdx].hotel = selectedValue;
+                                const customInput = document.getElementById(`hotel-custom-${dayIdx}`);
+                                if (customInput) customInput.value = '';
+                                
+                                // АВТОМАТИЧЕСКИ ЗАПОЛНЯЕМ ПОЛЕ "КУДА?" ПРИ ВЫБОРЕ ОТЕЛЯ
+                                if (selectedCity && tripObj.destination !== selectedCity) {
+                                    tripObj.destination = selectedCity;
+                                    const destinationInput = document.getElementById('destination');
+                                    if (destinationInput) destinationInput.value = selectedCity;
+                                    if (!tripObj.name || tripObj.name === 'Новая поездка') {
+                                        tripObj.name = `Поездка в ${selectedCity}`;
+                                        const tripNameInput = document.getElementById('trip-name');
+                                        if (tripNameInput) tripNameInput.value = tripObj.name;
+                                    }
+                                    document.getElementById('selected-trip-name').textContent = tripObj.name;
+                                    showToast(`Направление изменено на ${selectedCity}`);
+                                    renderTimeline(tripObj);
+                                    return;
+                                }
+                                saveTrips();
+                                showToast(`Отель "${selectedValue}" выбран`);
+                            }
+                        }
+                    });
+                }
+                
+                if (hotelCustom) {
+                    const newCustom = hotelCustom.cloneNode(true);
+                    hotelCustom.parentNode.replaceChild(newCustom, hotelCustom);
+                    const finalCustom = document.getElementById(`hotel-custom-${i}`);
+                    finalCustom.addEventListener('change', function(e) {
+                        const val = e.target.value.trim();
+                        const dayIdx = parseInt(e.target.getAttribute('data-day'));
+                        const tripObj = currentTrips.find(t => t.id === currentTripId);
+                        if (tripObj && tripObj.days[dayIdx]) {
+                            tripObj.days[dayIdx].hotel = val;
+                            const selectEl = document.getElementById(`hotel-select-${dayIdx}`);
+                            if (selectEl) selectEl.value = 'custom';
+                            saveTrips();
+                            if (val) showToast(`Отель "${val}" сохранён`);
+                        }
+                    });
+                }
+                
+                if (transportInput) {
+                    const newTransport = transportInput.cloneNode(true);
+                    transportInput.parentNode.replaceChild(newTransport, transportInput);
+                    const finalTransport = document.getElementById(`transport-${i}`);
+                    finalTransport.addEventListener('change', function(e) {
+                        const val = e.target.value;
+                        const tripObj = currentTrips.find(t => t.id === currentTripId);
+                        if (tripObj && tripObj.days[i]) {
+                            tripObj.days[i].transport = val;
+                            saveTrips();
+                            showToast('Транспорт сохранён');
+                        }
+                    });
+                }
+            }
+        }
+        
+        function getAvailableTickets(destination) {
+            for (let key in ticketsDB) {
+                if (destination.toLowerCase().includes(key.toLowerCase())) return ticketsDB[key];
+            }
+            return [];
+        }
+        
+        function openTicketModal(dayIndex) {
+            const select = document.getElementById(`ticket-select-${dayIndex}`);
+            const flightValue = select.value;
+            if (!flightValue) { showToast('Выберите рейс', 'error'); return; }
+            currentTicketDay = dayIndex;
+            currentTicketFlight = JSON.parse(flightValue);
+            document.getElementById('ticket-day-index').value = dayIndex;
+            document.getElementById('ticket-flight-data').value = flightValue;
+            openModal('ticket-modal');
+        }
+        
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); document.body.style.overflow = ''; }
+        function openModal(id) { document.getElementById(id).classList.add('active'); document.body.style.overflow = 'hidden'; }
+        
+        document.getElementById('ticket-form')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('passenger-name').value.trim();
+            const passport = document.getElementById('passenger-passport').value.trim();
+            const birth = document.getElementById('passenger-birth').value;
+            const email = document.getElementById('passenger-email').value.trim();
+            if (!name || !passport || !birth || !email) { showToast('Заполните все поля', 'error'); return; }
+            const dayIdx = parseInt(document.getElementById('ticket-day-index').value);
+            const flight = currentTicketFlight;
+            const trip = currentTrips.find(t => t.id === currentTripId);
+            if (trip && trip.days[dayIdx]) {
+                if (!trip.days[dayIdx].tickets) trip.days[dayIdx].tickets = [];
+                const ticket = {
+                    id: Date.now() + Math.random(),
+                    airline: flight.airline,
+                    flight: flight.flight,
+                    price: flight.price,
+                    passengerName: name,
+                    passport: passport,
+                    birthDate: birth,
+                    email: email,
+                    date: new Date().toLocaleDateString(),
+                    destination: trip.destination
+                };
+                trip.days[dayIdx].tickets.push(ticket);
+                saveTrips();
+                renderTimeline(trip);
+                closeModal('ticket-modal');
+                document.getElementById('ticket-form').reset();
+                showToast('Билет оформлен!');
+            }
+        });
+        
+        function printTicket(dayIndex, ticketId) {
+            const trip = currentTrips.find(t => t.id === currentTripId);
+            if (!trip) return;
+            const ticket = trip.days[dayIndex]?.tickets?.find(t => t.id == ticketId);
+            if (!ticket) return;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html><head><title>Электронный билет</title>
+                <style>
+                    body { font-family: Arial, sans-serif; padding: 2rem; }
+                    .ticket { border: 2px solid #10b981; border-radius: 20px; padding: 1.5rem; max-width: 600px; margin: auto; }
+                    .header { text-align: center; border-bottom: 1px solid #ddd; padding-bottom: 1rem; }
+                    .info { margin: 1rem 0; }
+                    .footer { text-align: center; margin-top: 1rem; font-size: 0.8rem; color: gray; }
+                    button { margin-top: 1rem; padding: 0.5rem 1rem; background: #10b981; color: white; border: none; border-radius: 8px; cursor: pointer; }
+                </style>
+                </head><body>
+                <div class="ticket">
+                    <div class="header"><h2>Электронный билет</h2><p>TravelLine</p></div>
+                    <div class="info">
+                        <p><strong>Маршрут:</strong> ${escapeHtml(trip.destination)}</p>
+                        <p><strong>Рейс:</strong> ${ticket.airline} ${ticket.flight}</p>
+                        <p><strong>Пассажир:</strong> ${escapeHtml(ticket.passengerName)}</p>
+                        <p><strong>Номер паспорта:</strong> ${ticket.passport}</p>
+                        <p><strong>Дата рождения:</strong> ${ticket.birthDate}</p>
+                        <p><strong>Цена:</strong> ${ticket.price.toLocaleString()} ₽</p>
+                    </div>
+                    <div class="footer">Счастливого пути!</div>
+                    <button onclick="window.print()">Распечатать</button>
+                </div>
+                </body></html>
+            `);
+            printWindow.document.close();
+        }
+        
+        function addNewDay() {
+            if (!currentTripId) { showToast('Выберите поездку', 'error'); return; }
+            const trip = currentTrips.find(t => t.id === currentTripId);
+            if (trip) {
+                if (!trip.days) trip.days = [];
+                trip.days.push({ day: trip.days.length+1, hotel: '', transport: '', tickets: [], activities: [] });
+                saveTrips();
+                renderTimeline(trip);
+            }
+        }
+        
+        function deleteDay(idx) {
+            if (confirm('Удалить день?')) {
+                const trip = currentTrips.find(t => t.id === currentTripId);
+                if (trip) { trip.days.splice(idx,1); saveTrips(); renderTimeline(trip); }
+            }
+        }
+        
+        function addActivity(dayIdx) {
+            const trip = currentTrips.find(t => t.id === currentTripId);
+            if (!trip) return;
+            const select = document.getElementById(`suggest-act-${dayIdx}`);
+            const custom = document.getElementById(`custom-act-${dayIdx}`);
+            let act = select?.value || custom?.value.trim();
+            if (!act) { showToast('Выберите или введите активность', 'error'); return; }
+            if (!trip.days[dayIdx].activities) trip.days[dayIdx].activities = [];
+            trip.days[dayIdx].activities.push(act);
+            saveTrips();
+            renderTimeline(trip);
+            if(select) select.value = '';
+            if(custom) custom.value = '';
+        }
+        
+        function removeActivity(dayIdx, actIdx) {
+            const trip = currentTrips.find(t => t.id === currentTripId);
+            if (trip && trip.days[dayIdx]?.activities) {
+                trip.days[dayIdx].activities.splice(actIdx,1);
+                saveTrips();
+                renderTimeline(trip);
+            }
+        }
+        
+        function deleteTrip(id) {
+            if (confirm('Удалить поездку?')) {
+                currentTrips = currentTrips.filter(t => t.id !== id);
+                if (currentTripId === id) {
+                    currentTripId = null;
+                    document.getElementById('selected-trip-name').textContent = 'Детали поездки';
+                    document.getElementById('timeline-container').innerHTML = '<div class="empty-timeline">Выберите поездку</div>';
+                }
+                saveTrips();
+                renderTripsList();
+            }
+        }
+        
+        function createNewTrip() {
+            let name = document.getElementById('trip-name').value.trim();
+            let destination = document.getElementById('destination').value.trim();
+            let startDate = document.getElementById('start-date').value;
+            let endDate = document.getElementById('end-date').value;
+            let budget = parseBudget(document.getElementById('budget').value);
+            if (!name || !destination) { showToast('Заполните название и направление', 'error'); return; }
+            if (startDate && endDate && new Date(startDate) > new Date(endDate)) { showToast('Дата окончания не может быть раньше начала', 'error'); return; }
+            const newTrip = { id: Date.now(), name, destination, startDate, endDate, budget, days: [] };
+            newTrip.days.push({ day: 1, hotel: '', transport: '', tickets: [], activities: [] });
+            currentTrips.unshift(newTrip);
+            saveTrips();
+            renderTripsList();
+            selectTrip(newTrip.id);
+            document.getElementById('trip-name').value = '';
+            document.getElementById('destination').value = '';
+            document.getElementById('start-date').value = '';
+            document.getElementById('end-date').value = '';
+            document.getElementById('budget').value = '';
+            showToast('Поездка создана! Теперь заполните план!');
+        }
+        
+        document.getElementById('load-route-btn')?.addEventListener('click', () => {
+            const routeId = document.getElementById('select-route-template').value;
+            if (!routeId) { showToast('Выберите маршрут', 'error'); return; }
+            const route = allRoutes.find(r => r.id == routeId);
+            if (route) {
+                document.getElementById('trip-name').value = route.name;
+                document.getElementById('destination').value = route.country;
+                document.getElementById('budget').value = route.price.toLocaleString('ru-RU');
+                const daysArray = route.program.map((act, idx) => ({ day: idx+1, hotel: '', transport: '', tickets: [], activities: [act] }));
+                const newTrip = { id: Date.now(), name: route.name, destination: route.country, startDate: '', endDate: '', budget: route.price, days: daysArray };
+                currentTrips.unshift(newTrip);
+                saveTrips();
+                renderTripsList();
+                selectTrip(newTrip.id);
+                showToast(`Маршрут "${route.name}" загружен`);
+            }
+        });
+        
+        function showToast(msg, type='success') {
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            toast.style.background = type === 'success' ? '#10b981' : '#ef4444';
+            toast.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${msg}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]); }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTrips();
+            document.getElementById('create-trip')?.addEventListener('click', createNewTrip);
+            document.getElementById('save-plan-btn')?.addEventListener('click', () => {
+                const trip = currentTrips.find(t => t.id === currentTripId);
+                if (!trip) { showToast('Нет выбранной поездки', 'error'); return; }
+                saveTrips();
+                showToast('План сохранён!');
+            });
+            window.closeModal = closeModal;
+            window.openModal = openModal;
+            window.addNewDay = addNewDay;
+            window.deleteDay = deleteDay;
+            window.addActivity = addActivity;
+            window.removeActivity = removeActivity;
+            window.openTicketModal = openTicketModal;
+            window.printTicket = printTicket;
+        });
+    </script>
+</body>
+</html>

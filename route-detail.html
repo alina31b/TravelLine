@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Детали маршрута — TravelLine</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .route-detail-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            color: #10b981;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .back-btn:hover {
+            transform: translateX(-3px);
+            color: #059669;
+        }
+        .route-hero {
+            background: white;
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+        }
+        .route-hero img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+        }
+        .route-content {
+            padding: 2rem;
+        }
+        .route-title {
+            font-size: 2rem;
+            color: #065f46;
+            margin-bottom: 0.5rem;
+        }
+        .route-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin: 1rem 0;
+            padding: 1rem 0;
+            border-top: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #64748b;
+        }
+        .meta-item i {
+            color: #10b981;
+        }
+        .route-price {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #10b981;
+            margin: 1rem 0;
+        }
+        .section-title {
+            font-size: 1.5rem;
+            margin: 1.5rem 0 1rem;
+            color: #065f46;
+        }
+        .included-list {
+            list-style: none;
+            padding: 0;
+        }
+        .included-list li {
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .included-list li i {
+            color: #10b981;
+        }
+        .day-card {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.2s ease;
+        }
+        .day-card:hover {
+            background: #f0fdf4;
+            transform: translateX(5px);
+        }
+        .day-title {
+            font-weight: 700;
+            color: #10b981;
+        }
+        .booking-section {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 32px;
+            padding: 2rem;
+            text-align: center;
+            color: white;
+        }
+        .booking-section button {
+            background: white;
+            color: #059669;
+            border: none;
+            padding: 0.8rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 60px;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: all 0.2s ease;
+        }
+        .booking-section button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .toast-notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #10b981;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @media (max-width: 768px) {
+            .route-hero img { height: 200px; }
+            .route-title { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div id="header-placeholder"></div>
+
+    <main class="route-detail-container" id="route-detail">
+        <div style="text-align: center; padding: 3rem;">
+            <i class="fas fa-spinner fa-spin fa-3x" style="color: #10b981;"></i>
+            <p>Загрузка информации о маршруте...</p>
+        </div>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Данные маршрутов (полные, с программой)
+        const routesData = [
+            { id: 1, name: "Золотое кольцо России", country: "Россия", days: 7, price: 25000, image: "images/ZolotoeKolco.jpg", rating: 4.8,
+              description: "Золотое кольцо России — уникальный туристический маршрут по древним городам Центральной России. Сергиев Посад, Переславль-Залесский, Ростов Великий, Ярославль, Кострома, Иваново, Суздаль.",
+              included: ["Проживание в отелях 3*", "Завтраки", "Трансферы", "Экскурсии", "Поддержка гида"],
+              program: ["Прибытие в Сергиев Посад", "Переславль-Залесский", "Ростов Великий", "Ярославль", "Кострома", "Иваново и Суздаль", "Возвращение в Москву"] },
+            { id: 2, name: "Париж и замки Луары", country: "Франция", days: 8, price: 65000, image: "images/Zamki.jpg", rating: 4.9,
+              description: "Романтическое путешествие в Париж с посещением замков долины Луары. Эйфелева башня, Лувр, Нотр-Дам, замки Шамбор, Шенонсо, Амбуаз.",
+              included: ["Авиабилеты", "Отели 4*", "Завтраки", "Экскурсии", "Трансферы"],
+              program: ["Прибытие в Париж", "Обзор Парижа", "Лувр и Нотр-Дам", "Замок Шамбор", "Замок Шенонсо", "Замок Амбуаз", "Свободный день", "Вылет"] },
+            { id: 3, name: "Токио — Киото — Осака", country: "Япония", days: 10, price: 120000, image: "images/Kioto.webp", rating: 4.9,
+              description: "Путешествие по трём главным городам Японии. Токио, Киото с храмами, Осака с лучшей уличной едой.",
+              included: ["Авиабилеты", "Отели 3-4*", "Завтраки", "JR Pass", "Экскурсии"],
+              program: ["Токио: Сибуя и Шиндзюку", "Токио: Асакуса и храм Сэнсодзи", "Токио: Акихабара и императорский дворец", "Токио: Disneyland или DisneySea", "Киото: храм Киёмидзу-дэра", "Киото: район Гейш Гион", "Киото: Фусими Инари", "Осака: замок и Дотонбори", "Осака: Universal Studios Japan", "Вылет"] },
+            { id: 4, name: "Запад США: парки и каньоны", country: "США", days: 12, price: 150000, image: "https://via.placeholder.com/800x400?text=USA", rating: 4.7,
+              description: "Путешествие по национальным паркам США. Гранд-Каньон, Йеллоустоун, Зайон, Брайс-Каньон.",
+              included: ["Авиабилеты", "Отели и лоджи", "Завтраки", "Аренда авто", "Карты парков"],
+              program: ["Лас-Вегас", "Зайон", "Брайс-Каньон", "Гранд-Каньон", "Гранд-Каньон", "Монумент Вэлли", "Моаб", "Каньонлендс", "Солт-Лейк-Сити", "Йеллоустоун", "Йеллоустоун", "Вылет"] },
+            { id: 5, name: "Италия: Рим — Флоренция — Венеция", country: "Италия", days: 9, price: 70000, image: "https://via.placeholder.com/800x400?text=Italy", rating: 4.8,
+              description: "Путешествие по трём жемчужинам Италии. Рим, Флоренция, Венеция. Итальянская культура и кухня.",
+              included: ["Авиабилеты", "Отели 4*", "Завтраки", "Билеты на поезда", "Экскурсии"],
+              program: ["Рим: Колизей и Форум", "Рим: Пантеон и фонтан Треви", "Ватикан: Собор Святого Петра", "Флоренция: Галерея Уффици", "Флоренция: Собор Дуомо", "Флоренция: Площадь Микеланджело", "Венеция: Гранд-канал", "Венеция: Площадь Сан-Марко", "Вылет"] },
+            { id: 6, name: "Таиланд: Бангкок и острова", country: "Таиланд", days: 14, price: 95000, image: "https://via.placeholder.com/800x400?text=Thailand", rating: 4.6,
+              description: "Экзотический тур в Таиланд. Бангкок, Аютия, острова Пхукет, Пхи-Пхи, Краби.",
+              included: ["Авиабилеты", "Отели 4*", "Завтраки", "Перелёты между островами", "Экскурсии"],
+              program: ["Бангкок: Королевский дворец", "Бангкок: Ват Пхо", "Аютия: древний город", "Пхукет: пляжи", "Пхукет: Большой Будда", "Пхи-Пхи: острова", "Краби: бухта Рейли", "Краби: острова", "Краби: национальный парк", "Краби: свободный день", "Бангкок: шопинг", "Бангкок: рынки", "Бангкок: свободный день", "Вылет"] },
+            { id: 7, name: "Лондон и Шотландия", country: "Великобритания", days: 10, price: 85000, image: "https://via.placeholder.com/800x400?text=London", rating: 4.7,
+              description: "Лондон, Эдинбург, озеро Лох-Несс.",
+              included: ["Авиабилеты", "Отели 3-4*", "Завтраки", "Трансферы", "Экскурсии"],
+              program: ["Лондон: Биг-Бен", "Лондон: Тауэр", "Лондон: музеи", "Поезд в Эдинбург", "Эдинбург: замок", "Шотландское высокогорье", "Лох-Несс", "Глазго", "Возвращение в Лондон", "Вылет"] },
+            { id: 8, name: "Дубай и Абу-Даби", country: "ОАЭ", days: 7, price: 80000, image: "https://via.placeholder.com/800x400?text=Dubai", rating: 4.8,
+              description: "Роскошь и современность ОАЭ.",
+              included: ["Авиабилеты", "Отели 5*", "Завтраки", "Трансферы", "Экскурсии"],
+              program: ["Дубай: Бурдж-Халифа", "Дубай: аквапарк", "Дубай: сафари", "Абу-Даби: мечеть", "Абу-Даби: Лувр", "Феррари-Уорлд", "Вылет"] }
+        ];
+
+        // Данные для направлений (городов)
+        const destinationsData = [
+            { id: 1, name: "Рим", country: "Италия", price: 45000, image: "https://images.pexels.com/photos/2064827/pexels-photo-2064827.jpeg", rating: 4.8, tag: "🇮🇹", 
+              description: "Вечный город Рим — одна из древнейших столиц мира. Здесь каждый камень дышит историей: Колизей, Римский форум, Пантеон, фонтан Треви и многие другие достопримечательности ждут вас." },
+            { id: 2, name: "Париж", country: "Франция", price: 52000, image: "https://images.pexels.com/photos/1619299/pexels-photo-1619299.jpeg", rating: 4.9, tag: "🇫🇷",
+              description: "Париж — город любви, света и романтики. Эйфелева башня, Лувр, Нотр-Дам, Монмартр и изысканная французская кухня сделают ваше путешествие незабываемым." },
+            { id: 3, name: "Токио", country: "Япония", price: 89000, image: "https://images.pexels.com/photos/1440476/pexels-photo-1440476.jpeg", rating: 4.9, tag: "🇯🇵",
+              description: "Токио — футуристический мегаполис, где традиции встречаются с технологиями. Неоновые огни Сибуи, храм Сэнсодзи, императорский дворец и лучшая в мире уличная еда." },
+            { id: 4, name: "Нью-Йорк", country: "США", price: 75000, image: "https://images.pexels.com/photos/210243/pexels-photo-210243.jpeg", rating: 4.7, tag: "🇺🇸",
+              description: "Город, который никогда не спит. Статуя Свободы, Таймс-сквер, Центральный парк, Бродвей и небоскребы Манхэттена." },
+            { id: 5, name: "Бангкок", country: "Таиланд", price: 35000, image: "https://images.pexels.com/photos/1450353/pexels-photo-1450353.jpeg", rating: 4.6, tag: "🇹🇭",
+              description: "Экзотический Бангкок — город контрастов. Королевский дворец, плавучие рынки, ночная жизнь и лучший в мире уличный фуд." },
+            { id: 6, name: "Стамбул", country: "Турция", price: 28000, image: "https://images.pexels.com/photos/356844/pexels-photo-356844.jpeg", rating: 4.7, tag: "🇹🇷",
+              description: "Стамбул — мост между Европой и Азией. Собор Святой Софии, Голубая мечеть, Гранд-базар и прогулки по Босфору." }
+        ];
+
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            toast.style.background = type === 'error' ? '#ef4444' : '#10b981';
+            toast.innerHTML = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function bookRoute() {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user) {
+                showToast('Войдите в аккаунт, чтобы забронировать маршрут', 'error');
+                setTimeout(() => {
+                    const loginModal = document.getElementById('login-modal');
+                    if (loginModal) loginModal.classList.add('active');
+                }, 1500);
+                return;
+            }
+            showToast('Спасибо за бронирование! Свяжемся с вами', 'success');
+        }
+
+        function renderDestination(dest) {
+            const container = document.getElementById('route-detail');
+            container.innerHTML = `
+                <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> На главную</a>
+                
+                <div class="route-hero">
+                    <img src="${dest.image}" alt="${dest.name}" onerror="this.src='https://placehold.co/800x400?text=${dest.name}'">
+                    <div class="route-content">
+                        <h1 class="route-title">${dest.tag} ${dest.name}, ${dest.country}</h1>
+                        <div class="route-meta">
+                            <div class="meta-item"><i class="fas fa-map-marker-alt"></i> ${dest.country}</div>
+                            <div class="meta-item"><i class="fas fa-star"></i> ${dest.rating} / 5</div>
+                        </div>
+                        <div class="route-price">от ${dest.price.toLocaleString()} ₽</div>
+                        
+                        <h2 class="section-title">📖 О направлении</h2>
+                        <p>${dest.description || 'Популярное туристическое направление с богатой историей и культурой. Здесь вы найдете множество достопримечательностей, вкусную кухню и гостеприимных людей.'}</p>
+                        
+                        <h2 class="section-title">✨ Почему стоит посетить ${dest.name}?</h2>
+                        <p>${dest.name} — это уникальное место, которое оставит в вашей памяти самые яркие впечатления. Город предлагает богатую культурную программу, отличные возможности для шопинга и разнообразную кухню на любой вкус.</p>
+                        
+                        <h2 class="section-title">🏨 Популярные отели</h2>
+                        <p>В ${dest.name} вы найдете жилье на любой вкус и бюджет: от уютных хостелов до роскошных пятизвездочных отелей с видом на главные достопримечательности.</p>
+                        
+                        <div class="booking-section">
+                            <h3>Готовы отправиться в путешествие в ${dest.name}?</h3>
+                            <p>Забронируйте тур прямо сейчас и получите лучшие условия!</p>
+                            <button onclick="bookRoute()">Забронировать сейчас</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderRoute(route) {
+            const container = document.getElementById('route-detail');
+            container.innerHTML = `
+                <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> На главную</a>
+                
+                <div class="route-hero">
+                    <img src="${route.image}" alt="${route.name}" onerror="this.src='https://placehold.co/800x400?text=${route.name}'">
+                    <div class="route-content">
+                        <h1 class="route-title">${route.name}</h1>
+                        <div class="route-meta">
+                            <div class="meta-item"><i class="fas fa-map-marker-alt"></i> ${route.country}</div>
+                            <div class="meta-item"><i class="far fa-calendar-alt"></i> ${route.days} дней</div>
+                            <div class="meta-item"><i class="fas fa-star"></i> ${route.rating} / 5</div>
+                        </div>
+                        <div class="route-price">от ${route.price.toLocaleString()} ₽</div>
+                        
+                        <h2 class="section-title">📖 О туре</h2>
+                        <p>${route.description}</p>
+                        
+                        <h2 class="section-title">✅ Что включено</h2>
+                        <ul class="included-list">
+                            ${route.included.map(item => `<li><i class="fas fa-check-circle"></i> ${item}</li>`).join('')}
+                        </ul>
+                        
+                        <h2 class="section-title">📅 Программа тура</h2>
+                        ${route.program.map((day, idx) => `
+                            <div class="day-card">
+                                <div class="day-title">День ${idx + 1}</div>
+                                <p>${day}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div class="booking-section">
+                    <h3>Готовы отправиться в путешествие?</h3>
+                    <p>Забронируйте этот удивительный тур прямо сейчас!</p>
+                    <button onclick="bookRoute()">Забронировать сейчас</button>
+                </div>
+            `;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const routeId = parseInt(urlParams.get('id'));
+            
+            // Проверяем, не пришли ли мы из поиска по направлению
+            const selectedDestination = JSON.parse(localStorage.getItem('selectedDestination'));
+            
+            if (selectedDestination && !routeId) {
+                // Показываем направление
+                localStorage.removeItem('selectedDestination');
+                renderDestination(selectedDestination);
+                return;
+            }
+            
+            if (routeId) {
+                const route = routesData.find(r => r.id === routeId);
+                if (route) {
+                    renderRoute(route);
+                } else {
+                    const container = document.getElementById('route-detail');
+                    container.innerHTML = `
+                        <div style="text-align: center; padding: 3rem;">
+                            <i class="fas fa-exclamation-triangle fa-3x" style="color: #f59e0b;"></i>
+                            <h2>Маршрут не найден</h2>
+                            <a href="index.html" class="btn-primary" style="display: inline-block; margin-top: 1rem;">На главную</a>
+                        </div>
+                    `;
+                }
+                return;
+            }
+            
+            // Если нет ни ID, ни выбранного направления - показываем ошибку
+            const container = document.getElementById('route-detail');
+            container.innerHTML = `
+                <div style="text-align: center; padding: 3rem;">
+                    <i class="fas fa-exclamation-triangle fa-3x" style="color: #f59e0b;"></i>
+                    <h2>Ничего не найдено</h2>
+                    <p>Пожалуйста, воспользуйтесь поиском на главной странице</p>
+                    <a href="index.html" class="btn-primary" style="display: inline-block; margin-top: 1rem;">На главную</a>
+                </div>
+            `;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Жильё — TravelLine</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .page-hero {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 32px;
+            padding: 3rem 2rem;
+            margin: 2rem 0;
+            text-align: center;
+            color: white;
+        }
+        .page-hero h1 {
+            color: white;
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+        }
+        .page-hero p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+        
+        .search-panel {
+            display: flex;
+            gap: 1rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 60px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .search-panel input, .search-panel select {
+            padding: 0.75rem 1rem;
+            border-radius: 40px;
+            border: 1px solid #e2e8f0;
+            flex: 1;
+            min-width: 150px;
+        }
+        .hotels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        .hotel-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+        }
+        .hotel-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+        .hotel-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .hotel-info {
+            padding: 1.5rem;
+        }
+        .hotel-info h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.3rem;
+            color: #065f46;
+        }
+        .hotel-location {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+        .rating-stars {
+            color: #fbbf24;
+            margin: 0.5rem 0;
+        }
+        .amenities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 0.8rem 0;
+        }
+        .amenity {
+            background: #f0fdf4;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            color: #10b981;
+        }
+        .price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #10b981;
+            margin: 0.5rem 0;
+        }
+        .price small {
+            font-size: 0.75rem;
+            font-weight: 400;
+            color: #64748b;
+        }
+        .btn-book {
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 0.7rem 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s;
+        }
+        .btn-book:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+        
+        /* ========== НОВЫЙ ДИЗАЙН МОДАЛЬНОГО ОКНА ========== */
+        .booking-modal .modal-content {
+            max-width: 520px;
+            padding: 0;
+            overflow: hidden;
+            border-radius: 32px;
+        }
+        
+        .booking-modal-header {
+            background: linear-gradient(135deg, #10b981, #059669);
+            padding: 1.8rem 2rem;
+            text-align: center;
+            color: white;
+        }
+        
+        .booking-modal-header i {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .booking-modal-header h2 {
+            color: white;
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        
+        .booking-modal-header p {
+            opacity: 0.85;
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+        }
+        
+        .booking-modal-body {
+            padding: 1.8rem;
+        }
+        
+        .hotel-summary-card {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .hotel-summary-card .hotel-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #065f46;
+            margin-bottom: 0.5rem;
+        }
+        
+        .hotel-summary-card .hotel-details {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+        
+        .hotel-summary-card .hotel-details span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .form-group {
+            flex: 1;
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 0.3rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            background: white;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #10b981;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+        
+        .price-calculator {
+            background: #f0fdf4;
+            border-radius: 20px;
+            padding: 1.2rem;
+            margin: 1.5rem 0;
+        }
+        
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+        }
+        
+        .price-row.total {
+            border-top: 2px solid #d1fae5;
+            margin-top: 0.5rem;
+            padding-top: 0.8rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #065f46;
+        }
+        
+        .price-row.total .amount {
+            color: #10b981;
+            font-size: 1.3rem;
+        }
+        
+        .btn-confirm {
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 60px;
+            padding: 1rem;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s;
+            margin-top: 0.5rem;
+        }
+        
+        .btn-confirm:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1.2rem;
+            font-size: 1.4rem;
+            color: white;
+            opacity: 0.8;
+            z-index: 10;
+        }
+        
+        .modal-close:hover {
+            opacity: 1;
+            color: white;
+            transform: rotate(90deg);
+        }
+        
+        @media (max-width: 768px) {
+            .search-panel {
+                flex-direction: column;
+                border-radius: 24px;
+            }
+            .page-hero h1 {
+                font-size: 1.5rem;
+            }
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="header-placeholder"></div>
+
+    <main class="container">
+        <section class="page-hero">
+            <h1><i class="fas fa-hotel"></i> Поиск жилья</h1>
+            <p>Отели, хостелы, апартаменты и виллы по всему миру — бронируйте с лучшими ценами</p>
+        </section>
+
+        <div class="search-panel">
+            <input type="text" id="city-search" placeholder="Город или отель...">
+            <input type="date" id="checkin">
+            <input type="date" id="checkout">
+            <select id="hotel-type">
+                <option value="all">Все типы</option>
+                <option value="hotel">Отели</option>
+                <option value="hostel">Хостелы</option>
+                <option value="apart">Апартаменты</option>
+                <option value="villa">Виллы</option>
+            </select>
+            <button id="search-hotels" class="btn-primary"><i class="fas fa-search"></i> Найти</button>
+        </div>
+
+        <div class="hotels-grid" id="hotels-container"></div>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <!-- НОВОЕ КРАСИВОЕ МОДАЛЬНОЕ ОКНО БРОНИРОВАНИЯ -->
+    <div id="booking-modal" class="modal booking-modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal('booking-modal')">&times;</span>
+            
+            <div class="booking-modal-header">
+                <i class="fas fa-receipt"></i>
+                <h2>Бронирование номера</h2>
+                <p>Заполните данные для подтверждения</p>
+            </div>
+            
+            <div class="booking-modal-body">
+                <form id="booking-form">
+                    <input type="hidden" id="booking-hotel-id">
+                    <input type="hidden" id="booking-hotel-name">
+                    <input type="hidden" id="booking-hotel-price">
+                    
+                    <div class="hotel-summary-card" id="booking-summary"></div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-user"></i> Ваше имя</label>
+                            <input type="text" id="guest-name" placeholder="Иван Иванов" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-phone"></i> Телефон</label>
+                            <input type="tel" id="guest-phone" placeholder="+7 (999) 123-45-67" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope"></i> Email</label>
+                        <input type="email" id="guest-email" placeholder="ivan@example.com" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar-alt"></i> Заезд</label>
+                            <input type="date" id="checkin-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar-alt"></i> Выезд</label>
+                            <input type="date" id="checkout-date" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-users"></i> Количество гостей</label>
+                        <select id="guests-count" required>
+                            <option value="1">1 гость</option>
+                            <option value="2">2 гостя</option>
+                            <option value="3">3 гостя</option>
+                            <option value="4">4 гостя</option>
+                        </select>
+                    </div>
+                    
+                    <div class="price-calculator" id="price-calculator" style="display: none;">
+                        <div class="price-row">
+                            <span>Цена за ночь</span>
+                            <span id="price-per-night">0 ₽</span>
+                        </div>
+                        <div class="price-row">
+                            <span>Количество ночей</span>
+                            <span id="nights-count">0</span>
+                        </div>
+                        <div class="price-row total">
+                            <span>Итого к оплате</span>
+                            <span class="amount" id="total-price">0 ₽</span>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-confirm">
+                        <i class="fas fa-check-circle"></i> Подтвердить бронирование
+                    </button>
+                    <div id="booking-message" class="message"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        const allHotels = [
+            { id: 1, name: "Гранд Отель Европа", city: "Санкт-Петербург", price: 8500, rating: 4.8, image: "images/отель1.jpg", type: "hotel", amenities: ["Wi-Fi", "Завтрак", "СПА"] },
+            { id: 2, name: "Ritz Paris", city: "Париж", price: 45000, rating: 4.9, image: "images/otel2.jpg", type: "hotel", amenities: ["Wi-Fi", "Завтрак", "СПА", "Бассейн"] },
+            { id: 3, name: "Park Hyatt Tokyo", city: "Токио", price: 35000, rating: 4.9, image: "images/otel3.webp", type: "hotel", amenities: ["Wi-Fi", "Завтрак", "СПА", "Вид на город"] },
+            { id: 4, name: "The Ritz-Carlton Moscow", city: "Москва", price: 28000, rating: 4.8, image: "images/otel4.webp", type: "hotel", amenities: ["Wi-Fi", "Завтрак", "СПА"] },
+            { id: 5, name: "Hostel Italia", city: "Рим", price: 1500, rating: 4.3, image: "images/otel5.jpg", type: "hostel", amenities: ["Wi-Fi", "Общая кухня"] },
+            { id: 6, name: "Sunset Beach Villa", city: "Пхукет", price: 12000, rating: 4.7, image: "images/otel6.jpg", type: "villa", amenities: ["Wi-Fi", "Бассейн", "Завтрак"] },
+            { id: 7, name: "The Savoy London", city: "Лондон", price: 38000, rating: 4.9, image: "images/otel7.jpg", type: "hotel", amenities: ["Wi-Fi", "Завтрак", "СПА"] },
+            { id: 8, name: "Luxury Apartment Central", city: "Барселона", price: 18000, rating: 4.6, image: "images/otel8.jpg", type: "apart", amenities: ["Wi-Fi", "Кухня"] }
+        ];
+
+        let currentHotels = [...allHotels];
+
+        function renderHotels() {
+            const container = document.getElementById('hotels-container');
+            if (!container) return;
+            
+            container.innerHTML = currentHotels.map(hotel => `
+                <div class="hotel-card">
+                    <img src="${hotel.image}" alt="${hotel.name}" onerror="this.src='https://placehold.co/400x200?text=Hotel'">
+                    <div class="hotel-info">
+                        <h3>${hotel.name}</h3>
+                        <div class="hotel-location"><i class="fas fa-location-dot"></i> ${hotel.city}</div>
+                        <div class="rating-stars">${'★'.repeat(Math.floor(hotel.rating))}${'☆'.repeat(5-Math.floor(hotel.rating))}</div>
+                        <div class="amenities">${hotel.amenities.map(a => `<span class="amenity">${a}</span>`).join('')}</div>
+                        <div class="price">${hotel.price.toLocaleString()} ₽ <small>/ ночь</small></div>
+                        <button class="btn-book" onclick="openBookingModal(${hotel.id})"><i class="fas fa-calendar-check"></i> Забронировать</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterHotels() {
+            const search = document.getElementById('city-search')?.value.toLowerCase() || '';
+            const type = document.getElementById('hotel-type')?.value || 'all';
+            
+            currentHotels = allHotels.filter(hotel => {
+                const matchSearch = hotel.name.toLowerCase().includes(search) || hotel.city.toLowerCase().includes(search);
+                const matchType = type === 'all' || hotel.type === type;
+                return matchSearch && matchType;
+            });
+            renderHotels();
+        }
+
+        function updatePriceDisplay() {
+            const hotelPrice = parseInt(document.getElementById('booking-hotel-price').value);
+            const checkin = document.getElementById('checkin-date').value;
+            const checkout = document.getElementById('checkout-date').value;
+            const calculator = document.getElementById('price-calculator');
+            
+            if (checkin && checkout && hotelPrice) {
+                const nights = Math.ceil((new Date(checkout) - new Date(checkin)) / (1000 * 60 * 60 * 24));
+                if (nights > 0) {
+                    const total = hotelPrice * nights;
+                    document.getElementById('price-per-night').innerHTML = `${hotelPrice.toLocaleString()} ₽`;
+                    document.getElementById('nights-count').innerHTML = `${nights} ${getNightsText(nights)}`;
+                    document.getElementById('total-price').innerHTML = `${total.toLocaleString()} ₽`;
+                    calculator.style.display = 'block';
+                    return;
+                }
+            }
+            calculator.style.display = 'none';
+        }
+        
+        function getNightsText(nights) {
+            if (nights % 10 === 1 && nights % 100 !== 11) return 'ночь';
+            if ([2,3,4].includes(nights % 10) && ![12,13,14].includes(nights % 100)) return 'ночи';
+            return 'ночей';
+        }
+
+        function openBookingModal(hotelId) {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user) {
+                showToast('Войдите в аккаунт для бронирования', 'error');
+                setTimeout(() => openModal('login-modal'), 1500);
+                return;
+            }
+            
+            const hotel = allHotels.find(h => h.id === hotelId);
+            if (!hotel) return;
+            
+            document.getElementById('booking-hotel-id').value = hotel.id;
+            document.getElementById('booking-hotel-name').value = hotel.name;
+            document.getElementById('booking-hotel-price').value = hotel.price;
+            
+            document.getElementById('booking-summary').innerHTML = `
+                <div class="hotel-name">${hotel.name}</div>
+                <div class="hotel-details">
+                    <span><i class="fas fa-location-dot"></i> ${hotel.city}</span>
+                    <span><i class="fas fa-star" style="color: #fbbf24;"></i> ${hotel.rating}</span>
+                    <span><i class="fas fa-tag"></i> ${hotel.price.toLocaleString()} ₽ / ночь</span>
+                </div>
+            `;
+            
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const dayAfter = new Date();
+            dayAfter.setDate(dayAfter.getDate() + 3);
+            
+            document.getElementById('checkin-date').value = tomorrow.toISOString().split('T')[0];
+            document.getElementById('checkout-date').value = dayAfter.toISOString().split('T')[0];
+            
+            document.getElementById('guest-name').value = user.name || '';
+            document.getElementById('guest-email').value = user.email || '';
+            document.getElementById('guest-phone').value = user.phone || '';
+            
+            updatePriceDisplay();
+            
+            document.getElementById('checkin-date').onchange = updatePriceDisplay;
+            document.getElementById('checkout-date').onchange = updatePriceDisplay;
+            
+            openModal('booking-modal');
+        }
+
+        function saveBooking(bookingData) {
+            let bookings = JSON.parse(localStorage.getItem('hotelBookings')) || [];
+            bookings.push(bookingData);
+            localStorage.setItem('hotelBookings', JSON.stringify(bookings));
+            
+            let userTrips = JSON.parse(localStorage.getItem('userTrips')) || [];
+            userTrips.push({
+                id: Date.now(),
+                name: `${bookingData.hotelName}`,
+                destination: bookingData.city,
+                startDate: bookingData.checkin,
+                endDate: bookingData.checkout,
+                budget: bookingData.totalPrice,
+                type: 'hotel_booking',
+                userId: bookingData.userEmail,
+                days: []
+            });
+            localStorage.setItem('userTrips', JSON.stringify(userTrips));
+        }
+
+        document.getElementById('booking-form')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const hotelId = document.getElementById('booking-hotel-id').value;
+            const hotelName = document.getElementById('booking-hotel-name').value;
+            const hotelPrice = parseInt(document.getElementById('booking-hotel-price').value);
+            const guestName = document.getElementById('guest-name').value;
+            const guestEmail = document.getElementById('guest-email').value;
+            const guestPhone = document.getElementById('guest-phone').value;
+            const checkin = document.getElementById('checkin-date').value;
+            const checkout = document.getElementById('checkout-date').value;
+            const guests = document.getElementById('guests-count').value;
+            
+            if (!checkin || !checkout) {
+                document.getElementById('booking-message').innerHTML = 'Выберите даты заезда и выезда';
+                document.getElementById('booking-message').className = 'message error';
+                return;
+            }
+            
+            if (new Date(checkin) >= new Date(checkout)) {
+                document.getElementById('booking-message').innerHTML = 'Дата выезда должна быть позже даты заезда';
+                document.getElementById('booking-message').className = 'message error';
+                return;
+            }
+            
+            const nights = Math.ceil((new Date(checkout) - new Date(checkin)) / (1000 * 60 * 60 * 24));
+            const totalPrice = hotelPrice * nights;
+            
+            const booking = {
+                id: Date.now(),
+                hotelId: parseInt(hotelId),
+                hotelName: hotelName,
+                city: allHotels.find(h => h.id == hotelId)?.city || '',
+                guestName: guestName,
+                guestEmail: guestEmail,
+                guestPhone: guestPhone,
+                checkin: checkin,
+                checkout: checkout,
+                nights: nights,
+                pricePerNight: hotelPrice,
+                totalPrice: totalPrice,
+                guests: parseInt(guests),
+                bookingDate: new Date().toISOString(),
+                userEmail: JSON.parse(localStorage.getItem('currentUser'))?.email
+            };
+            
+            saveBooking(booking);
+            
+            document.getElementById('booking-message').innerHTML = 'Бронирование успешно оформлено!';
+            document.getElementById('booking-message').className = 'message success';
+            
+            setTimeout(() => {
+                closeModal('booking-modal');
+                document.getElementById('booking-form').reset();
+                document.getElementById('booking-message').innerHTML = '';
+                showToast('Отель забронирован! Информация в профиле', 'success');
+            }, 1500);
+        });
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            toast.style.background = type === 'success' ? '#10b981' : '#ef4444';
+            toast.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderHotels();
+            document.getElementById('search-hotels')?.addEventListener('click', filterHotels);
+            document.getElementById('city-search')?.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') filterHotels();
+            });
+            document.getElementById('hotel-type')?.addEventListener('change', filterHotels);
+        });
+        
+        window.openBookingModal = openBookingModal;
+        window.showToast = showToast;
+    </script>
+</body>
+</html>

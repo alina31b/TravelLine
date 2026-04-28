@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelLine — Лаборатория твоих путешествий</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .destination-card, .route-card { cursor: pointer; }
+        
+        .toast-notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #10b981;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .section { text-align: center; }
+        .section h2 { text-align: center; font-size: 2rem; margin-bottom: 1.5rem; }
+        .center-btn { text-align: center; margin: 30px 0 20px; }
+        
+        /* ========== УВЕЛИЧЕННЫЕ ОТЗЫВЫ ========== */
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-bottom: 2rem;
+        }
+        
+        .review-card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.8rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .review-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+        }
+        
+        .review-header {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 1.2rem;
+        }
+        
+        .review-header img {
+            width: 60px !important;
+            height: 60px !important;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .review-header h4 {
+            font-size: 1.1rem;
+            margin: 0 0 4px 0;
+            color: #065f46;
+        }
+        
+        .review-header .rating-stars {
+            font-size: 0.9rem;
+            color: #fbbf24;
+        }
+        
+        .review-card p {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #334155;
+            margin: 0.8rem 0;
+            flex: 1;
+        }
+        
+        .review-card small {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 0.5rem;
+            display: block;
+        }
+        
+        /* ========== ОСТАЛЬНЫЕ СТИЛИ ========== */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 28px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.8rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+        
+        .feature-card:hover { transform: translateY(-5px); }
+        .feature-card i { font-size: 2.5rem; color: #10b981; margin-bottom: 1rem; }
+        .feature-card h3 { font-size: 1.2rem; margin-bottom: 0.5rem; color: #065f46; }
+        .feature-card p { color: #64748b; font-size: 0.9rem; }
+        
+        .destinations-grid, .routes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 28px;
+        }
+        
+        .destination-card, .route-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+        }
+        
+        .destination-card:hover, .route-card:hover { transform: translateY(-5px); }
+        .destination-card img, .route-card img { width: 100%; height: 200px; object-fit: cover; }
+        .dest-info, .route-info { padding: 1.2rem; }
+        .dest-info h3, .route-info h3 { font-size: 1.2rem; margin-bottom: 0.3rem; }
+        .price { font-size: 1.3rem; font-weight: bold; color: #10b981; margin: 0.5rem 0; }
+        .rating-stars { color: #fbbf24; margin: 0.3rem 0; }
+        
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+        }
+        .search-results.show { display: block; }
+        .search-result-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .search-result-item:hover { background: #f0fdf4; }
+        .search-result-item img { width: 50px; height: 50px; border-radius: 12px; object-fit: cover; }
+        .search-box { position: relative; }
+        
+        .content-with-sidebar {
+            display: flex;
+            gap: 36px;
+            margin: 40px 0;
+            align-items: flex-start;
+        }
+        .main-content { flex: 1; }
+        .sidebar { flex: 0 0 340px; position: sticky; top: 100px; }
+        .sidebar-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(8px);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .sidebar-card h4 { margin-bottom: 1rem; color: #065f46; display: flex; align-items: center; gap: 8px; }
+        .weather-list li {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid rgba(16, 185, 129, 0.1);
+        }
+        .tour-item {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid rgba(16, 185, 129, 0.1);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .tour-item:hover {
+            transform: translateX(5px);
+            background: rgba(16, 185, 129, 0.05);
+            border-radius: 12px;
+            padding-left: 8px;
+        }
+        .tour-item img { width: 55px; height: 55px; border-radius: 12px; object-fit: cover; }
+        .tour-item h5 { margin: 0; font-size: 1rem; }
+        .tour-item p { margin: 0; color: #10b981; font-weight: bold; }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 10001;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 32px;
+            max-width: 500px;
+            width: 90%;
+            padding: 2rem;
+            position: relative;
+            animation: modalFadeIn 0.3s ease;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #94a3b8;
+        }
+        .modal-close:hover { color: #ef4444; }
+        .modal .input-group {
+            margin-bottom: 1rem;
+            position: relative;
+        }
+        .modal .input-group input {
+            width: 100%;
+            padding: 0.9rem 1rem 0.9rem 2.8rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 60px;
+            font-size: 1rem;
+        }
+        .modal .input-group input:focus {
+            border-color: #10b981;
+            outline: none;
+        }
+        .modal .input-group i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+        .modal .btn-primary { width: 100%; padding: 0.9rem; font-size: 1rem; margin-top: 0.5rem; }
+        .modal .auth-footer { text-align: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #e2e8f0; }
+        .modal .auth-footer a { color: #10b981; cursor: pointer; }
+        
+        header { position: sticky !important; top: 0 !important; z-index: 1000 !important; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 28px; }
+        .btn-primary, .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0.7rem 1.6rem;
+            border-radius: 60px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: #10b981;
+            color: white;
+        }
+        .btn-primary:hover { background: #059669; transform: translateY(-2px); }
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #10b981;
+            color: #065f46;
+        }
+        .btn-outline:hover { background: rgba(16, 185, 129, 0.05); }
+        .btn-small { padding: 0.45rem 1.1rem; font-size: 0.8rem; }
+        .btn-block { display: block; width: 100%; }
+        
+        .hero {
+            position: relative;
+            height: 85vh;
+            min-height: 620px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            overflow: hidden;
+            border-radius: 0 0 48px 48px;
+        }
+        .hero-content {
+            text-align: center;
+            max-width: 800px;
+            padding: 2.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(16px);
+            border-radius: 36px;
+            z-index: 1;
+        }
+        .hero h1 { color: white; font-size: 3rem; margin-bottom: 1rem; }
+        .hero p { font-size: 1.2rem; margin-bottom: 2rem; }
+        .hero-stats { display: flex; justify-content: center; gap: 3rem; margin-top: 2rem; }
+        .hero-stats span { display: block; font-size: 2rem; font-weight: 800; color: #fbbf24; }
+        
+        /* Стили для активной кнопки избранного */
+        .fav-btn-active {
+            background: #ef4444 !important;
+            border-color: #ef4444 !important;
+            color: white !important;
+        }
+        .fav-btn-active i {
+            color: white !important;
+        }
+        
+        @media (max-width: 992px) {
+            .reviews-grid { grid-template-columns: repeat(2, 1fr); }
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            .content-with-sidebar { flex-direction: column; }
+            .sidebar { position: static; width: 100%; }
+        }
+        @media (max-width: 768px) {
+            .reviews-grid { grid-template-columns: 1fr; }
+            .features-grid { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div id="header-placeholder"></div>
+
+    <main>
+        <section class="hero">
+            <div class="hero-image" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;">
+                <img src="images/fon.png" alt="Travel background" style="width: 100%; height: 100%; object-fit: cover;">
+                <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.3) 100%);"></div>
+            </div>
+            <div class="hero-content">
+                <h1>Открой мир с TravelLine</h1>
+                <p>Более 10 000 маршрутов, 50 000 отелей и 100 000 отзывов от реальных путешественников</p>
+                <div class="search-box">
+                    <input type="text" id="hero-search" placeholder="Куда хотите поехать? Например: Париж, Токио, Стамбул" autocomplete="off">
+                    <button class="btn-primary" id="hero-search-btn"><i class="fas fa-search"></i> Найти</button>
+                    <div id="search-results" class="search-results"></div>
+                </div>
+                <div class="hero-stats">
+                    <div><span>500+</span> направлений</div>
+                    <div><span>24/7</span> поддержка</div>
+                    <div><span>150k+</span> путешественников</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="container">
+            <div class="content-with-sidebar">
+                <div class="main-content">
+                    <section class="section">
+                        <h2>Популярные направления</h2>
+                        <div class="destinations-grid" id="home-destinations"></div>
+                        <div class="center-btn"><a href="routes.html" class="btn-outline">Все направления <i class="fas fa-arrow-right"></i></a></div>
+                    </section>
+
+                    <section class="section">
+                        <h2>Готовые маршруты</h2>
+                        <div class="routes-grid" id="home-routes"></div>
+                        <div class="center-btn"><a href="routes.html" class="btn-primary">Смотреть все маршруты <i class="fas fa-arrow-right"></i></a></div>
+                    </section>
+
+                    <section class="section">
+                        <h2>Видео-вдохновение</h2>
+                        <div class="video-grid" style="display: grid; gap: 25px; grid-template-columns: repeat(3, 1fr); margin-bottom: 2rem;">
+                            <div class="video-card" style="background: white; border-radius: 24px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.08); cursor: pointer;" onclick="window.open('https://www.youtube.com/watch?v=uot_VH42ZaY', '_blank')">
+                                <img src="https://img.youtube.com/vi/uot_VH42ZaY/maxresdefault.jpg" style="width: 100%; height: 200px; object-fit: cover;">
+                                <div style="padding: 1.5rem;"><h3>Топ-10 мест Европы</h3><p style="color: #64748b;">Невероятные локации для путешествий</p><span style="color: #10b981; font-weight: 500;">Смотреть →</span></div>
+                            </div>
+                            <div class="video-card" style="background: white; border-radius: 24px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.08); cursor: pointer;" onclick="window.open('https://www.youtube.com/watch?v=Gb0TQ7VeApY', '_blank')">
+                                <img src="https://img.youtube.com/vi/Gb0TQ7VeApY/maxresdefault.jpg" style="width: 100%; height: 200px; object-fit: cover;">
+                                <div style="padding: 1.5rem;"><h3>Япония: Путешествие мечты</h3><p style="color: #64748b;">От Токио до Киото</p><span style="color: #10b981; font-weight: 500;">Смотреть →</span></div>
+                            </div>
+                            <div class="video-card" style="background: white; border-radius: 24px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.08); cursor: pointer;" onclick="window.open('https://youtu.be/U5Bf7AF-3Yk', '_blank')">
+                                <img src="https://img.youtube.com/vi/U5Bf7AF-3Yk/maxresdefault.jpg" style="width: 100%; height: 200px; object-fit: cover;">
+                                <div style="padding: 1.5rem;"><h3>10 лучших мест Италии</h3><p style="color: #64748b;">Рим, Венеция, Флоренция</p><span style="color: #10b981; font-weight: 500;">Смотреть →</span></div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <aside class="sidebar">
+                    <div class="sidebar-card">
+                        <h4><i class="fas fa-cloud-sun"></i> Погода сейчас</h4>
+                        <ul class="weather-list" id="real-time-weather">
+                            <li><span>🇷🇺 Москва</span><span id="weather-moscow">Загрузка...</span></li>
+                            <li><span>🇹🇷 Стамбул</span><span id="weather-istanbul">Загрузка...</span></li>
+                            <li><span>🇫🇷 Париж</span><span id="weather-paris">Загрузка...</span></li>
+                            <li><span>🇯🇵 Токио</span><span id="weather-tokyo">Загрузка...</span></li>
+                            <li><span>🇹🇭 Бангкок</span><span id="weather-bangkok">Загрузка...</span></li>
+                        </ul>
+                    </div>
+                    <div class="sidebar-card">
+                        <h4><i class="fas fa-fire"></i> Горящие туры</h4>
+                        <div id="hot-tours"></div>
+                        <a href="routes.html" class="btn-outline btn-small btn-block" style="margin-top: 1rem; text-align: center;">Все туры</a>
+                    </div>
+                    <div class="sidebar-card">
+                        <h4><i class="fas fa-newspaper"></i> Из блога</h4>
+                        <ul><li><a href="blog.html">✈️ Как путешествовать с ручной кладью</a></li><li><a href="blog.html">🏔️ 10 мест, где побывать</a></li><li><a href="blog.html">💰 Лайфхаки экономии</a></li></ul>
+                    </div>
+                    <div class="sidebar-card">
+                        <h4><i class="fas fa-percent"></i> Спецпредложение</h4>
+                        <div style="background: linear-gradient(135deg, #10b981, #059669); border-radius: 16px; padding: 1.5rem; text-align: center; color: white;">
+                            <i class="fas fa-gift" style="font-size: 2rem;"></i>
+                            <div style="font-size: 1.8rem; font-weight: 800;">Скидка 20%</div>
+                            <div style="margin: 0.5rem 0;">на первые бронирования</div>
+                            <button onclick="openModal('register-modal')" style="background: white; border: none; color: #059669; padding: 0.6rem 1.2rem; border-radius: 40px; font-weight: 600; cursor: pointer;">Забрать</button>
+                        </div>
+                    </div>
+                    <div class="sidebar-card">
+                        <h4>Рассылка</h4>
+                        <div class="input-group"><i class="fas fa-envelope"></i><input type="email" id="subscribe-email" placeholder="Ваш email"></div>
+                        <button class="btn-primary btn-small btn-block" onclick="subscribeNewsletter()">Подписаться</button>
+                    </div>
+                </aside>
+            </div>
+        </div>
+
+        <!-- ОТЗЫВЫ - УВЕЛИЧЕННЫЕ БЛОКИ -->
+        <section class="section container">
+            <h2>Что говорят путешественники</h2>
+            <div class="reviews-grid" id="home-reviews"></div>
+            <div class="center-btn"><a href="reviews.html" class="btn-outline">Все отзывы <i class="fas fa-arrow-right"></i></a></div>
+        </section>
+
+        <section class="section container">
+            <h2>Почему выбирают нас</h2>
+            <div class="features-grid" id="features-grid"></div>
+        </section>
+
+        <section class="section" style="background: linear-gradient(135deg, #10b981, #059669); margin: 0; padding: 3rem 0;">
+            <div class="container" style="text-align: center;">
+                <h2 style="color: white;">Не пропустите выгодные предложения</h2>
+                <p style="color: white; margin-bottom: 1.5rem;">Подпишитесь и получайте скидки первыми</p>
+                <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                    <input type="email" id="footer-subscribe" placeholder="Ваш email" style="padding: 0.75rem 1.5rem; border-radius: 60px; border: none; width: 300px;">
+                    <button class="btn-primary" style="background: white; color: #059669;" onclick="footerSubscribe()">Подписаться</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <!-- Модалки -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal('login-modal')">&times;</span>
+            <div style="text-align: center;"><i class="fas fa-sign-in-alt" style="font-size: 2.5rem; color: #10b981;"></i><h2>Вход</h2></div>
+            <form id="modal-login-form">
+                <div class="input-group"><i class="fas fa-envelope"></i><input type="email" id="modal-login-email" placeholder="Email" required></div>
+                <div class="input-group"><i class="fas fa-lock"></i><input type="password" id="modal-login-password" placeholder="Пароль" required></div>
+                <button type="submit" class="btn-primary btn-block">Войти</button>
+                <div id="modal-login-message" class="message"></div>
+            </form>
+            <div class="auth-footer"><p>Нет аккаунта? <a onclick="switchToRegister()">Зарегистрируйтесь</a></p></div>
+        </div>
+    </div>
+
+    <div id="register-modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal('register-modal')">&times;</span>
+            <div style="text-align: center;"><i class="fas fa-user-plus" style="font-size: 2.5rem; color: #10b981;"></i><h2>Регистрация</h2></div>
+            <form id="modal-register-form">
+                <div class="input-group"><i class="fas fa-user"></i><input type="text" id="modal-reg-name" placeholder="Ваше имя" required></div>
+                <div class="input-group"><i class="fas fa-envelope"></i><input type="email" id="modal-reg-email" placeholder="Email" required></div>
+                <div class="input-group"><i class="fas fa-phone"></i><input type="tel" id="modal-reg-phone" placeholder="Телефон"></div>
+                <div class="input-group"><i class="fas fa-lock"></i><input type="password" id="modal-reg-password" placeholder="Пароль" required></div>
+                <div class="input-group"><i class="fas fa-lock"></i><input type="password" id="modal-reg-password-confirm" placeholder="Подтвердите пароль" required></div>
+                <div class="form-options"><label><input type="checkbox" required> Я согласен с <a href="#" id="show-terms-from-reg">условиями</a></label></div>
+                <button type="submit" class="btn-primary btn-block">Зарегистрироваться</button>
+                <div id="modal-reg-message" class="message"></div>
+            </form>
+            <div class="auth-footer"><p>Уже есть аккаунт? <a onclick="switchToLogin()">Войдите</a></p></div>
+        </div>
+    </div>
+
+    <div id="terms-modal" class="modal">
+        <div class="modal-content" style="max-width: 550px;">
+            <span class="modal-close" onclick="closeModal('terms-modal')">&times;</span>
+            <div style="text-align: center;"><i class="fas fa-file-contract" style="font-size: 2.5rem; color: #10b981;"></i><h2>Пользовательское соглашение</h2></div>
+            <div style="max-height: 400px; overflow-y: auto; margin: 1rem 0; font-size: 0.85rem; line-height: 1.5;">
+                <h3>1. Общие положения</h3><p>Регистрируясь на Сайте, пользователь подтверждает согласие с условиями.</p>
+                <h3>2. Права и обязанности</h3><p>Пользователь обязуется предоставлять достоверную информацию.</p>
+                <h3>3. Конфиденциальность</h3><p>Администрация не передает данные третьим лицам.</p>
+            </div>
+            <div class="form-options"><label><input type="checkbox" id="accept-terms-checkbox"> Я согласен с условиями</label></div>
+            <div style="display: flex; gap: 1rem;">
+                <button id="accept-terms-btn" class="btn-primary" style="flex:1;" disabled>Принять</button>
+                <button id="decline-terms-btn" class="btn-outline" style="flex:1;">Отказаться</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        // ДАННЫЕ
+        const destinationsData = [
+            { id: 1, name: "Рим", country: "Италия", price: 45000, image: "images/Rim.jpg", rating: 4.8, tag: "🇮🇹" },
+            { id: 2, name: "Париж", country: "Франция", price: 52000, image: "images/Paris.jpg", rating: 4.9, tag: "🇫🇷" },
+            { id: 3, name: "Токио", country: "Япония", price: 89000, image: "images/Tokyo.webp", rating: 4.9, tag: "🇯🇵" },
+            { id: 4, name: "Нью-Йорк", country: "США", price: 75000, image: "images/NewYork.avif", rating: 4.7, tag: "🇺🇸" },
+            { id: 5, name: "Бангкок", country: "Таиланд", price: 35000, image: "images/Bangkok.webp", rating: 4.6, tag: "🇹🇭" },
+            { id: 6, name: "Стамбул", country: "Турция", price: 28000, image: "images/Stambul.jpg", rating: 4.7, tag: "🇹🇷" }
+        ];
+
+        const routesData = [
+            { id: 1, name: "Золотое кольцо России", country: "Россия", days: 7, price: 25000, image: "images/ZolotoeKolco.jpg", rating: 4.8 },
+            { id: 2, name: "Париж и замки Луары", country: "Франция", days: 8, price: 65000, image: "images/Zamki.jpg", rating: 4.9 },
+            { id: 3, name: "Токио — Киото — Осака", country: "Япония", days: 10, price: 120000, image: "images/Kioto.webp", rating: 4.9 },
+            { id: 4, name: "Запад США: парки и каньоны", country: "США", days: 12, price: 150000, image: "images/Kanyoni.webp", rating: 4.7 },
+            { id: 5, name: "Италия: Рим — Флоренция — Венеция", country: "Италия", days: 9, price: 70000, image: "images/Florencia.webp", rating: 4.8 },
+            { id: 6, name: "Таиланд: Бангкок и острова", country: "Таиланд", days: 14, price: 95000, image: "images/Ostrova.webp", rating: 4.6 }
+        ];
+
+        const reviewsData = [
+            { id: 1, user: "Анна Смирнова", rating: 5, text: "Отличный сервис! Помогли организовать поездку в Париж. Всё было на высшем уровне! Обязательно обращусь еще раз.", avatar: "https://randomuser.me/api/portraits/women/1.jpg", date: "15.01.2025" },
+            { id: 2, user: "Михаил Петров", rating: 4, text: "Удобный планировщик, много полезной информации. В целом всё отлично. Немного не хватило информации о транспорте.", avatar: "https://randomuser.me/api/portraits/men/1.jpg", date: "10.01.2025" },
+            { id: 3, user: "Елена Козлова", rating: 5, text: "Лучший сайт для планирования путешествий! Пользуюсь уже год, очень довольна. Всем рекомендую!", avatar: "https://randomuser.me/api/portraits/women/2.jpg", date: "05.01.2025" }
+        ];
+
+        const hotToursData = [
+            { name: "Таиланд, Пхукет", price: "от 45 000 ₽", image: "images/Phuket.jpg", routeId: 6 },
+            { name: "Италия, Рим", price: "от 32 000 ₽", image: "images/Italy.webp", routeId: 5 },
+            { name: "Турция, Анталья", price: "от 28 000 ₽", image: "images/Antalya.png", routeId: null },
+            { name: "ОАЭ, Дубай", price: "от 55 000 ₽", image: "images/Dubai.jpg", routeId: 8 }
+        ];
+
+        const featuresData = [
+            { icon: "fa-shield-alt", title: "Безопасная оплата", desc: "Защита ваших данных" },
+            { icon: "fa-headset", title: "Поддержка 24/7", desc: "Помощь в любое время" },
+            { icon: "fa-money-bill-wave", title: "Лучшая цена", desc: "Гарантия низких цен" },
+            { icon: "fa-route", title: "500+ направлений", desc: "Путешествуйте по миру" }
+        ];
+
+        // ========== ФУНКЦИИ ДЛЯ ИЗБРАННОГО ==========
+        function getFavorites() {
+            const user = getCurrentUser();
+            if (!user) return [];
+            const favorites = JSON.parse(localStorage.getItem('userFavorites')) || {};
+            return favorites[user.email] || [];
+        }
+
+        function saveFavorite(itemId, itemType, itemData) {
+            const user = getCurrentUser();
+            if (!user) {
+                showToast('Войдите в аккаунт, чтобы добавить в избранное', 'error');
+                setTimeout(() => openModal('login-modal'), 1500);
+                return false;
+            }
+            
+            let favorites = JSON.parse(localStorage.getItem('userFavorites')) || {};
+            if (!favorites[user.email]) favorites[user.email] = [];
+            
+            const exists = favorites[user.email].some(fav => fav.id === itemId && fav.type === itemType);
+            
+            if (exists) {
+                favorites[user.email] = favorites[user.email].filter(fav => !(fav.id === itemId && fav.type === itemType));
+                localStorage.setItem('userFavorites', JSON.stringify(favorites));
+                showToast('Удалено из избранного', 'info');
+                return false;
+            } else {
+                favorites[user.email].push({
+                    id: itemId,
+                    type: itemType,
+                    name: itemData.name,
+                    country: itemData.country,
+                    price: itemData.price,
+                    image: itemData.image,
+                    rating: itemData.rating,
+                    days: itemData.days || null
+                });
+                localStorage.setItem('userFavorites', JSON.stringify(favorites));
+                showToast('Добавлено в избранное', 'success');
+                return true;
+            }
+        }
+
+        function isFavorite(itemId, itemType) {
+            const favorites = getFavorites();
+            return favorites.some(fav => fav.id === itemId && fav.type === itemType);
+        }
+
+        // ========== ОСТАЛЬНЫЕ ФУНКЦИИ ==========
+        function getCurrentUser() {
+            return JSON.parse(localStorage.getItem('currentUser'));
+        }
+
+        function updateRealTimeWeather() {
+            const isDay = new Date().getHours() > 6 && new Date().getHours() < 20;
+            const weather = {
+                'weather-moscow': isDay ? '☀️ +18°C' : '🌙 +12°C',
+                'weather-istanbul': isDay ? '⛅ +24°C' : '🌙 +18°C',
+                'weather-paris': '🌧️ +20°C',
+                'weather-tokyo': isDay ? '☀️ +22°C' : '🌙 +16°C',
+                'weather-bangkok': isDay ? '🌡️ +30°C' : '🌙 +25°C'
+            };
+            for (const [id, val] of Object.entries(weather)) {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = val;
+            }
+        }
+
+        function openRouteDetail(id) { window.location.href = `route-detail.html?id=${id}`; }
+        
+        function selectDestination(id) {
+            const dest = destinationsData.find(d => d.id === id);
+            if (dest) { localStorage.setItem('selectedDestination', JSON.stringify(dest)); window.location.href = 'route-detail.html'; }
+        }
+        
+        function showToast(msg, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            toast.style.background = type === 'success' ? '#10b981' : '#ef4444';
+            toast.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${msg}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        function openModal(id) { const m = document.getElementById(id); if (m) { m.classList.add('active'); document.body.style.overflow = 'hidden'; } }
+        function closeModal(id) { const m = document.getElementById(id); if (m) { m.classList.remove('active'); document.body.style.overflow = ''; } }
+        function switchToRegister() { closeModal('login-modal'); openModal('register-modal'); }
+        function switchToLogin() { closeModal('register-modal'); openModal('login-modal'); }
+        
+        function subscribeNewsletter() {
+            const email = document.getElementById('subscribe-email')?.value;
+            if (email?.includes('@')) { showToast('Спасибо за подписку!'); document.getElementById('subscribe-email').value = ''; }
+            else showToast('Введите корректный email', 'error');
+        }
+        
+        function footerSubscribe() {
+            const email = document.getElementById('footer-subscribe')?.value;
+            if (email?.includes('@')) { showToast('Спасибо за подписку!'); document.getElementById('footer-subscribe').value = ''; }
+            else showToast('Введите корректный email', 'error');
+        }
+
+        // DOM CONTENT LOADED
+        document.addEventListener('DOMContentLoaded', () => {
+            updateRealTimeWeather();
+            setInterval(updateRealTimeWeather, 3600000);
+
+            // Направления
+            document.getElementById('home-destinations').innerHTML = destinationsData.map(d => {
+                const isFav = isFavorite(d.id, 'destination');
+                return `
+                    <div class="destination-card" onclick="selectDestination(${d.id})">
+                        <img src="${d.image}" onerror="this.src='https://placehold.co/400x200'">
+                        <div class="dest-info">
+                            <h3>${d.tag} ${d.name}</h3>
+                            <p>${d.country}</p>
+                            <div class="rating-stars">${'★'.repeat(Math.floor(d.rating))}${'☆'.repeat(5-Math.floor(d.rating))}</div>
+                            <p class="price">от ${d.price.toLocaleString()} ₽</p>
+                            <button class="btn-outline btn-small fav-btn" data-id="${d.id}" data-type="destination" data-name="${d.name}" data-country="${d.country}" data-price="${d.price}" data-image="${d.image}" data-rating="${d.rating}" ${isFav ? 'style="background:#ef4444; border-color:#ef4444; color:white;"' : ''}>
+                                <i class="fas fa-heart"></i> ${isFav ? 'В избранном' : 'В избранное'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Маршруты
+            document.getElementById('home-routes').innerHTML = routesData.map(r => {
+                const isFav = isFavorite(r.id, 'route');
+                return `
+                    <div class="route-card" onclick="openRouteDetail(${r.id})">
+                        <img src="${r.image}" onerror="this.src='https://placehold.co/400x200'">
+                        <div class="route-info">
+                            <h3>${r.name}</h3>
+                            <p><i class="fas fa-map-marker-alt"></i> ${r.country}</p>
+                            <p><i class="far fa-calendar-alt"></i> ${r.days} дней</p>
+                            <div class="rating-stars">${'★'.repeat(Math.floor(r.rating))}${'☆'.repeat(5-Math.floor(r.rating))}</div>
+                            <p class="price">от ${r.price.toLocaleString()} ₽</p>
+                            <div style="display: flex; gap: 8px; margin-top: 10px;">
+                                <button class="btn-primary btn-small" style="flex:1;" onclick="event.stopPropagation(); openRouteDetail(${r.id})">Подробнее</button>
+                                <button class="btn-outline btn-small fav-btn" style="flex:0; ${isFav ? 'background:#ef4444; border-color:#ef4444; color:white;' : ''}" data-id="${r.id}" data-type="route" data-name="${r.name}" data-country="${r.country}" data-price="${r.price}" data-image="${r.image}" data-rating="${r.rating}" data-days="${r.days}" onclick="event.stopPropagation(); toggleFavorite(this, ${r.id}, 'route', {name:'${r.name}', country:'${r.country}', price:${r.price}, image:'${r.image}', rating:${r.rating}, days:${r.days}})">
+                                    <i class="fas fa-heart"></i> ${isFav ? 'В избранном' : 'В избранное'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Обработчики для кнопок избранного (направления)
+            document.querySelectorAll('.dest-info .fav-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = parseInt(btn.dataset.id);
+                    const type = btn.dataset.type;
+                    const itemData = {
+                        name: btn.dataset.name,
+                        country: btn.dataset.country,
+                        price: parseInt(btn.dataset.price),
+                        image: btn.dataset.image,
+                        rating: parseFloat(btn.dataset.rating)
+                    };
+                    const added = saveFavorite(id, type, itemData);
+                    if (added) {
+                        btn.style.background = '#ef4444';
+                        btn.style.borderColor = '#ef4444';
+                        btn.style.color = 'white';
+                        btn.innerHTML = '<i class="fas fa-heart"></i> В избранном';
+                    } else if (added === false) {
+                        btn.style.background = '';
+                        btn.style.borderColor = '';
+                        btn.style.color = '';
+                        btn.innerHTML = '<i class="fas fa-heart"></i> В избранное';
+                    }
+                });
+            });
+
+            // Отзывы
+            document.getElementById('home-reviews').innerHTML = reviewsData.map(r => `
+                <div class="review-card">
+                    <div class="review-header">
+                        <img src="${r.avatar}" onerror="this.src='https://randomuser.me/api/portraits/women/1.jpg'">
+                        <div>
+                            <h4>${r.user}</h4>
+                            <div class="rating-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+                        </div>
+                    </div>
+                    <p>${r.text}</p>
+                    <small><i class="far fa-calendar-alt"></i> ${r.date}</small>
+                </div>
+            `).join('');
+
+            // Преимущества
+            document.getElementById('features-grid').innerHTML = featuresData.map(f => `
+                <div class="feature-card">
+                    <i class="fas ${f.icon} fa-3x"></i>
+                    <h3>${f.title}</h3>
+                    <p>${f.desc}</p>
+                </div>
+            `).join('');
+
+            // Горящие туры
+            document.getElementById('hot-tours').innerHTML = hotToursData.map(t => {
+                const onclickAttr = t.routeId ? `onclick="openRouteDetail(${t.routeId})"` : `onclick="showToast('Скоро появится', 'error')"`;
+                return `<div class="tour-item" ${onclickAttr}><img src="${t.image}" onerror="this.src='https://placehold.co/400x200'"><div><h5>${t.name}</h5><p>${t.price}</p></div></div>`;
+            }).join('');
+
+            // Поиск
+            const heroSearch = document.getElementById('hero-search');
+            const heroSearchBtn = document.getElementById('hero-search-btn');
+            const searchResults = document.getElementById('search-results');
+            
+            heroSearch?.addEventListener('input', function() {
+                const q = this.value.toLowerCase().trim();
+                if (q.length < 2) { searchResults.classList.remove('show'); return; }
+                const found = [...destinationsData.filter(d => d.name.toLowerCase().includes(q) || d.country.toLowerCase().includes(q)), ...routesData.filter(r => r.name.toLowerCase().includes(q) || r.country.toLowerCase().includes(q))];
+                if (found.length) {
+                    searchResults.innerHTML = found.map(item => `<div class="search-result-item" onclick="${item.country ? `selectDestination(${item.id})` : `openRouteDetail(${item.id})`}"><img src="${item.image}" onerror="this.src='https://placehold.co/400x200'"><div><h4>${item.name}</h4><p>${item.country || item.days + ' дней'}</p></div></div>`).join('');
+                    searchResults.classList.add('show');
+                } else searchResults.classList.remove('show');
+            });
+            
+            heroSearchBtn?.addEventListener('click', () => {
+                const q = heroSearch.value;
+                const foundDest = destinationsData.find(d => d.name.toLowerCase().includes(q.toLowerCase()) || d.country.toLowerCase().includes(q.toLowerCase()));
+                if (foundDest) selectDestination(foundDest.id);
+                else { const foundRoute = routesData.find(r => r.name.toLowerCase().includes(q.toLowerCase()) || r.country.toLowerCase().includes(q.toLowerCase())); if (foundRoute) openRouteDetail(foundRoute.id); else showToast('Ничего не найдено', 'error'); }
+            });
+            
+            document.addEventListener('click', (e) => { if (!e.target.closest('.search-box')) searchResults?.classList.remove('show'); });
+
+            // Логин
+            document.getElementById('modal-login-form')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = document.getElementById('modal-login-email').value;
+                const pwd = document.getElementById('modal-login-password').value;
+                const users = JSON.parse(localStorage.getItem('users')) || [];
+                const user = users.find(u => u.email === email && u.password === pwd);
+                if (user) { localStorage.setItem('currentUser', JSON.stringify(user)); showToast('Добро пожаловать!'); closeModal('login-modal'); setTimeout(() => location.reload(), 1000); }
+                else document.getElementById('modal-login-message').innerHTML = 'Неверный email или пароль';
+            });
+
+            // Регистрация
+            let pendingUser = null;
+            document.getElementById('modal-register-form')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('modal-reg-name').value;
+                const email = document.getElementById('modal-reg-email').value;
+                const phone = document.getElementById('modal-reg-phone').value;
+                const pwd = document.getElementById('modal-reg-password').value;
+                const conf = document.getElementById('modal-reg-password-confirm').value;
+                if (pwd !== conf) { document.getElementById('modal-reg-message').innerHTML = 'Пароли не совпадают'; return; }
+                let users = JSON.parse(localStorage.getItem('users')) || [];
+                if (users.find(u => u.email === email)) { document.getElementById('modal-reg-message').innerHTML = 'Email уже существует'; return; }
+                pendingUser = { name, email, phone, password: pwd, registered: new Date().toISOString() };
+                closeModal('register-modal');
+                openModal('terms-modal');
+            });
+
+            document.getElementById('accept-terms-btn')?.addEventListener('click', () => {
+                if (pendingUser) {
+                    let users = JSON.parse(localStorage.getItem('users')) || [];
+                    users.push(pendingUser);
+                    localStorage.setItem('users', JSON.stringify(users));
+                    localStorage.setItem('currentUser', JSON.stringify(pendingUser));
+                    showToast('Регистрация успешна!');
+                    closeModal('terms-modal');
+                    setTimeout(() => location.reload(), 1000);
+                }
+            });
+
+            document.getElementById('decline-terms-btn')?.addEventListener('click', () => {
+                closeModal('terms-modal');
+                pendingUser = null;
+                openModal('register-modal');
+            });
+
+            document.getElementById('accept-terms-checkbox')?.addEventListener('change', (e) => {
+                document.getElementById('accept-terms-btn').disabled = !e.target.checked;
+            });
+
+            document.getElementById('show-terms-from-reg')?.addEventListener('click', (e) => {
+                e.preventDefault();
+                closeModal('register-modal');
+                openModal('terms-modal');
+            });
+        });
+        
+        // Глобальная функция для toggle избранного
+        window.toggleFavorite = function(btn, id, type, itemData) {
+            const added = saveFavorite(id, type, itemData);
+            if (added) {
+                btn.style.background = '#ef4444';
+                btn.style.borderColor = '#ef4444';
+                btn.style.color = 'white';
+                btn.innerHTML = '<i class="fas fa-heart"></i> В избранном';
+            } else if (added === false) {
+                btn.style.background = '';
+                btn.style.borderColor = '';
+                btn.style.color = '';
+                btn.innerHTML = '<i class="fas fa-heart"></i> В избранное';
+            }
+        };
+        
+        window.openRouteDetail = openRouteDetail;
+        window.selectDestination = selectDestination;
+        window.showToast = showToast;
+        window.subscribeNewsletter = subscribeNewsletter;
+        window.footerSubscribe = footerSubscribe;
+    </script>
+</body>
+</html>

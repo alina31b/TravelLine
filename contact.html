@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Контакты — TravelLine</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Единый зеленый блок-шапка */
+        .page-hero {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 32px;
+            padding: 3rem 2rem;
+            margin: 2rem 0;
+            text-align: center;
+            color: white;
+        }
+        .page-hero h1 {
+            color: white;
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+        }
+        .page-hero p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        /* Основная сетка */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2.5rem;
+            margin: 2rem 0;
+        }
+
+        /* Карточка контактов */
+        .contact-info-card {
+            background: white;
+            border-radius: 28px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        .contact-info-card h2 {
+            color: #065f46;
+            font-size: 1.4rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .contact-item:last-child {
+            border-bottom: none;
+        }
+        .contact-icon {
+            width: 50px;
+            height: 50px;
+            background: #f0fdf4;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #10b981;
+            font-size: 1.3rem;
+        }
+        .contact-details h3 {
+            color: #065f46;
+            font-size: 1rem;
+            margin-bottom: 0.2rem;
+        }
+        .contact-details p {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        .contact-details a {
+            color: #64748b;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .contact-details a:hover {
+            color: #10b981;
+        }
+
+        /* Социальные сети */
+        .social-section {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e2e8f0;
+        }
+        .social-section h3 {
+            color: #065f46;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+        .social-links-big {
+            display: flex;
+            gap: 1rem;
+        }
+        .social-links-big a {
+            width: 45px;
+            height: 45px;
+            background: #f0fdf4;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #10b981;
+            font-size: 1.3rem;
+            transition: all 0.3s;
+        }
+        .social-links-big a:hover {
+            background: #10b981;
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        /* Форма обратной связи */
+        .contact-form-card {
+            background: white;
+            border-radius: 28px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        .contact-form-card h2 {
+            color: #065f46;
+            font-size: 1.4rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 0.3rem;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #10b981;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(16,185,129,0.1);
+        }
+        .btn-submit {
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 60px;
+            padding: 0.9rem 1.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s;
+        }
+        .btn-submit:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        /* Карта */
+        .map-section {
+            margin: 2rem 0;
+        }
+        .map-section h2 {
+            color: #065f46;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .map-container {
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        .map-container iframe {
+            width: 100%;
+            height: 400px;
+            border: none;
+        }
+
+        /* FAQ */
+        .faq-section {
+            margin: 3rem 0;
+        }
+        .faq-section h2 {
+            text-align: center;
+            color: #065f46;
+            margin-bottom: 2rem;
+        }
+        .faq-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+        .faq-item {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        .faq-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        .faq-item i {
+            font-size: 1.8rem;
+            color: #10b981;
+            margin-bottom: 0.8rem;
+        }
+        .faq-item h4 {
+            color: #065f46;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        .faq-item p {
+            color: #64748b;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        /* Реквизиты */
+        .requisites-section {
+            background: #f8fafc;
+            border-radius: 28px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            text-align: center;
+        }
+        .requisites-section p {
+            color: #64748b;
+            font-size: 0.8rem;
+            margin: 0.3rem 0;
+        }
+
+        /* Тосты */
+        .toast-notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #10b981;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 992px) {
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+            .faq-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 768px) {
+            .faq-grid {
+                grid-template-columns: 1fr;
+            }
+            .contact-item {
+                flex-direction: column;
+                text-align: center;
+            }
+            .contact-details h3, .contact-details p {
+                text-align: center;
+            }
+            .social-links-big {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="header-placeholder"></div>
+
+    <main class="container">
+        <!-- ЗЕЛЕНЫЙ БЛОК-ШАПКА -->
+        <section class="page-hero">
+            <h1><i class="fas fa-envelope"></i> Контакты</h1>
+            <p>Мы всегда на связи и готовы ответить на ваши вопросы</p>
+        </section>
+
+        <!-- КОНТАКТЫ И ФОРМА -->
+        <div class="contact-grid">
+            <!-- Левая колонка - контакты -->
+            <div class="contact-info-card">
+                <h2><i class="fas fa-address-card"></i> Свяжитесь с нами</h2>
+                
+                <div class="contact-item">
+                    <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+                    <div class="contact-details">
+                        <h3>Адрес</h3>
+                        <p>г. Москва, ул. Тверская, д. 7, офис 305</p>
+                        <p>м. Пушкинская / Тверская</p>
+                    </div>
+                </div>
+                
+                <div class="contact-item">
+                    <div class="contact-icon"><i class="fas fa-phone-alt"></i></div>
+                    <div class="contact-details">
+                        <h3>Телефон</h3>
+                        <p><a href="tel:88005553535">8 (800) 555-35-35</a></p>
+                        <p>Бесплатно по России</p>
+                    </div>
+                </div>
+                
+                <div class="contact-item">
+                    <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+                    <div class="contact-details">
+                        <h3>Email</h3>
+                        <p><a href="mailto:hello@traveline.ru">hello@traveline.ru</a> — общие вопросы</p>
+                        <p><a href="mailto:partners@traveline.ru">partners@traveline.ru</a> — для партнёров</p>
+                    </div>
+                </div>
+                
+                <div class="contact-item">
+                    <div class="contact-icon"><i class="fas fa-clock"></i></div>
+                    <div class="contact-details">
+                        <h3>Режим работы</h3>
+                        <p>Ежедневно: 09:00 — 21:00</p>
+                        <p>Поддержка: 24/7</p>
+                    </div>
+                </div>
+                
+                <div class="social-section">
+                    <h3>Мы в соцсетях</h3>
+                    <div class="social-links-big">
+                        <a href="#" target="_blank"><i class="fab fa-vk"></i></a>
+                        <a href="#" target="_blank"><i class="fab fa-telegram"></i></a>
+                        <a href="#" target="_blank"><i class="fab fa-youtube"></i></a>
+                        <a href="#" target="_blank"><i class="fab fa-instagram"></i></a>
+                        <a href="#" target="_blank"><i class="fab fa-tiktok"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правая колонка - форма -->
+            <div class="contact-form-card">
+                <h2><i class="fas fa-paper-plane"></i> Напишите нам</h2>
+                <form id="contact-form">
+                    <div class="form-group">
+                        <label>Ваше имя</label>
+                        <input type="text" id="contact-name" placeholder="Иван Иванов" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="contact-email" placeholder="ivan@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Тема обращения</label>
+                        <select id="contact-topic">
+                            <option value="question">Общий вопрос</option>
+                            <option value="support">Техническая поддержка</option>
+                            <option value="partnership">Сотрудничество</option>
+                            <option value="complaint">Жалоба / Предложение</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Сообщение</label>
+                        <textarea id="contact-message" rows="5" placeholder="Опишите ваш вопрос подробнее..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn-submit"><i class="fas fa-paper-plane"></i> Отправить сообщение</button>
+                    <div id="form-message" class="message" style="margin-top: 1rem;"></div>
+                </form>
+            </div>
+        </div>
+
+        <!-- КАРТА -->
+        <div class="map-section">
+            <h2><i class="fas fa-map"></i> Как нас найти</h2>
+            <div class="map-container">
+                <iframe src="https://yandex.ru/map-widget/v1/?ll=37.610284%2C55.758976&z=16&pt=37.610284,55.758976,pm2rdm" allowfullscreen></iframe>
+            </div>
+        </div>
+
+        <!-- ЧАСТЫЕ ВОПРОСЫ -->
+        <div class="faq-section">
+            <h2><i class="fas fa-question-circle"></i> Часто задаваемые вопросы</h2>
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <i class="fas fa-calendar-check"></i>
+                    <h4>Как изменить бронирование?</h4>
+                    <p>Войдите в личный кабинет, перейдите в раздел «Мои поездки» и нажмите «Изменить». Или свяжитесь с поддержкой.</p>
+                </div>
+                <div class="faq-item">
+                    <i class="fas fa-undo-alt"></i>
+                    <h4>Можно ли вернуть билет?</h4>
+                    <p>Условия возврата зависят от тарифа. Подробности уточняйте в поддержке или в разделе «Правила возврата».</p>
+                </div>
+                <div class="faq-item">
+                    <i class="fas fa-handshake"></i>
+                    <h4>Как стать партнёром?</h4>
+                    <p>Напишите нам на partners@traveline.ru с темой «Сотрудничество» и мы свяжемся с вами.</p>
+                </div>
+                <div class="faq-item">
+                    <i class="fas fa-credit-card"></i>
+                    <h4>Какие способы оплаты?</h4>
+                    <p>Банковские карты (Visa, Mastercard, МИР), SberPay, T-Pay, Яндекс.Деньги, рассрочка от партнёров.</p>
+                </div>
+                <div class="faq-item">
+                    <i class="fas fa-globe"></i>
+                    <h4>Вы работаете по всему миру?</h4>
+                    <p>Да, мы предлагаем маршруты и бронирование в 127 странах. Все отели и билеты проверены.</p>
+                </div>
+                <div class="faq-item">
+                    <i class="fas fa-lock"></i>
+                    <h4>Безопасно ли бронировать?</h4>
+                    <p>Да, все данные защищены. Мы используем SSL-шифрование и не передаём данные третьим лицам.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- РЕКВИЗИТЫ -->
+        <div class="requisites-section">
+            <p>© 2026 TravelLine — Лаборатория идеальных путешествий</p>
+            <p>ООО «ТрэвелЛайн» | ИНН 7701234567 | ОГРН 1187746000000</p>
+            <p>Лицензия на туроператорскую деятельность № РТО 023456</p>
+        </div>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Функция для показа уведомлений
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            toast.style.background = type === 'success' ? '#10b981' : '#ef4444';
+            toast.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // Обработка отправки формы
+        const contactForm = document.getElementById('contact-form');
+        if (contactForm) {
+            contactForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const name = document.getElementById('contact-name')?.value;
+                const email = document.getElementById('contact-email')?.value;
+                const topic = document.getElementById('contact-topic')?.value;
+                const message = document.getElementById('contact-message')?.value;
+                const msgDiv = document.getElementById('form-message');
+                
+                if (!name || !email || !message) {
+                    msgDiv.innerHTML = 'Пожалуйста, заполните все поля';
+                    msgDiv.className = 'message error';
+                    return;
+                }
+                
+                if (!email.includes('@')) {
+                    msgDiv.innerHTML = 'Введите корректный email';
+                    msgDiv.className = 'message error';
+                    return;
+                }
+                
+                // Сохраняем обращение в localStorage
+                const inquiries = JSON.parse(localStorage.getItem('contact_inquiries')) || [];
+                inquiries.push({
+                    id: Date.now(),
+                    name: name,
+                    email: email,
+                    topic: topic,
+                    message: message,
+                    date: new Date().toLocaleString('ru-RU'),
+                    status: 'new'
+                });
+                localStorage.setItem('contact_inquiries', JSON.stringify(inquiries));
+                
+                msgDiv.innerHTML = 'Спасибо! Мы свяжемся с вами в ближайшее время.';
+                msgDiv.className = 'message success';
+                contactForm.reset();
+                showToast('Сообщение отправлено!', 'success');
+                
+                setTimeout(() => {
+                    msgDiv.innerHTML = '';
+                    msgDiv.className = '';
+                }, 5000);
+            });
+        }
+
+        // Анимация карточек при скролле
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+        
+        document.querySelectorAll('.contact-item, .faq-item, .contact-info-card, .contact-form-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'all 0.4s ease';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Отзывы путешественников — TravelLine</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Единый зеленый блок-шапка */
+        .page-hero {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 32px;
+            padding: 3rem 2rem;
+            margin: 2rem 0;
+            text-align: center;
+            color: white;
+        }
+        .page-hero h1 {
+            color: white;
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+        }
+        .page-hero p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        /* Статистика */
+        .stats-banner {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-card i { font-size: 2rem; color: #10b981; margin-bottom: 0.5rem; }
+        .stat-card .number { font-size: 2rem; font-weight: 800; color: #065f46; }
+        .stat-card .label { color: #64748b; font-size: 0.85rem; }
+
+        /* Панель фильтров */
+        .filters-bar {
+            background: white;
+            border-radius: 28px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: flex-end;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .filters-group {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            flex: 1;
+        }
+        .filter-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .filter-item label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .rating-buttons {
+            display: flex;
+            gap: 0.5rem;
+            background: #f8fafc;
+            padding: 0.3rem;
+            border-radius: 60px;
+        }
+        .rating-btn {
+            background: transparent;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .rating-btn.active {
+            background: #10b981;
+            color: white;
+        }
+        .filter-select {
+            padding: 0.6rem 1.2rem;
+            border-radius: 40px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            font-size: 0.85rem;
+            cursor: pointer;
+            min-width: 180px;
+        }
+        .btn-apply, .btn-reset {
+            padding: 0.6rem 1.5rem;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+        .btn-apply {
+            background: #10b981;
+            color: white;
+        }
+        .btn-apply:hover { background: #059669; transform: translateY(-2px); }
+        .btn-reset {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+        .btn-reset:hover { background: #e2e8f0; transform: translateY(-2px); }
+
+        /* Сортировка и кнопка добавления */
+        .reviews-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .sort-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .sort-btn {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .sort-btn.active {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+        .add-review-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .add-review-btn:hover { background: #059669; transform: translateY(-2px); }
+
+        /* Карточки отзывов */
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.8rem;
+            margin: 2rem 0;
+        }
+        .review-card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .review-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+        }
+        .review-header {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .review-avatar {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .review-user h4 {
+            margin: 0;
+            color: #065f46;
+            font-size: 1rem;
+        }
+        .review-date {
+            font-size: 0.7rem;
+            color: #94a3b8;
+        }
+        .review-rating {
+            margin-left: auto;
+            background: #fef9e3;
+            padding: 0.3rem 0.8rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #fbbf24;
+        }
+        .review-route {
+            display: inline-block;
+            background: #f0fdf4;
+            padding: 0.25rem 1rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            color: #10b981;
+            margin-bottom: 1rem;
+            width: fit-content;
+        }
+        .review-text {
+            color: #334155;
+            line-height: 1.5;
+            margin: 0.8rem 0;
+            font-size: 0.9rem;
+            flex: 1;
+        }
+        .review-footer {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e2e8f0;
+        }
+        .helpful-btn {
+            background: none;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 40px;
+            transition: all 0.2s;
+        }
+        .helpful-btn:hover { background: #f0fdf4; color: #10b981; }
+        .helpful-btn.liked { color: #10b981; }
+        .helpful-count { font-size: 0.75rem; color: #94a3b8; }
+
+        .empty-reviews {
+            text-align: center;
+            padding: 4rem;
+            background: white;
+            border-radius: 28px;
+        }
+        .empty-reviews i { font-size: 3rem; color: #cbd5e1; margin-bottom: 1rem; }
+
+        /* Модальное окно */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
+            z-index: 10001;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 32px;
+            max-width: 500px;
+            width: 90%;
+            padding: 0;
+            overflow: hidden;
+        }
+        .modal-header {
+            background: linear-gradient(135deg, #10b981, #059669);
+            padding: 1.5rem;
+            text-align: center;
+            color: white;
+        }
+        .modal-header h2 { color: white; margin: 0; font-size: 1.3rem; }
+        .modal-body { padding: 1.8rem; }
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1.2rem;
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: white;
+            opacity: 0.8;
+        }
+        .star-rating-input {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+        .star-rating-input i {
+            font-size: 2rem;
+            cursor: pointer;
+            color: #cbd5e1;
+            transition: color 0.2s;
+        }
+        .star-rating-input i.active,
+        .star-rating-input i:hover { color: #fbbf24; }
+        textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 20px;
+            font-family: inherit;
+            resize: vertical;
+        }
+        .toast-notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #10b981;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @media (max-width: 768px) {
+            .stats-banner { grid-template-columns: repeat(2, 1fr); }
+            .filters-group { flex-direction: column; align-items: stretch; }
+            .filter-item { width: 100%; }
+            .filter-select { width: 100%; }
+            .reviews-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="header-placeholder"></div>
+
+    <main class="container">
+        <!-- ЗЕЛЕНЫЙ БЛОК-ШАПКА -->
+        <section class="page-hero">
+            <h1><i class="fas fa-star"></i> Отзывы путешественников</h1>
+            <p>Реальные впечатления тех, кто уже открыл мир с TravelLine</p>
+        </section>
+
+        <!-- СТАТИСТИКА -->
+        <div class="stats-banner">
+            <div class="stat-card"><i class="fas fa-smile"></i><div class="number" id="total-reviews">0</div><div class="label">всего отзывов</div></div>
+            <div class="stat-card"><i class="fas fa-star"></i><div class="number" id="avg-rating">0.0</div><div class="label">средний рейтинг</div></div>
+            <div class="stat-card"><i class="fas fa-map-marked-alt"></i><div class="number" id="routes-count">0</div><div class="label">маршрутов</div></div>
+            <div class="stat-card"><i class="fas fa-heart"></i><div class="number" id="total-likes">0</div><div class="label">полезных отзывов</div></div>
+        </div>
+
+        <!-- ФИЛЬТРЫ -->
+        <div class="filters-bar">
+            <div class="filters-group">
+                <div class="filter-item">
+                    <label><i class="fas fa-star"></i> Рейтинг</label>
+                    <div class="rating-buttons" id="rating-filters">
+                        <button class="rating-btn active" data-rating="all">Все</button>
+                        <button class="rating-btn" data-rating="5">5 ★</button>
+                        <button class="rating-btn" data-rating="4">4 ★</button>
+                        <button class="rating-btn" data-rating="3">3 ★</button>
+                    </div>
+                </div>
+                <div class="filter-item">
+                    <label><i class="fas fa-route"></i> Маршрут</label>
+                    <select class="filter-select" id="route-filter">
+                        <option value="all">Все маршруты</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label><i class="fas fa-calendar"></i> Период</label>
+                    <select class="filter-select" id="period-filter">
+                        <option value="all">За всё время</option>
+                        <option value="week">За неделю</option>
+                        <option value="month">За месяц</option>
+                        <option value="year">За год</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display: flex; gap: 0.75rem;">
+                <button class="btn-reset" id="reset-filters"><i class="fas fa-undo-alt"></i> Сбросить</button>
+                <button class="btn-apply" id="apply-filters"><i class="fas fa-search"></i> Применить</button>
+            </div>
+        </div>
+
+        <!-- СОРТИРОВКА И КНОПКА ДОБАВИТЬ -->
+        <div class="reviews-header-bar">
+            <div class="sort-buttons">
+                <button class="sort-btn active" data-sort="date">📅 По дате</button>
+                <button class="sort-btn" data-sort="rating">⭐ По рейтингу</button>
+                <button class="sort-btn" data-sort="helpful">👍 По полезности</button>
+            </div>
+            <button class="add-review-btn" id="open-review-modal"><i class="fas fa-pen-fancy"></i> Написать отзыв</button>
+        </div>
+
+        <!-- СПИСОК ОТЗЫВОВ -->
+        <div id="reviews-container" class="reviews-grid"></div>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ДОБАВЛЕНИЯ ОТЗЫВА -->
+    <div id="review-modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal('review-modal')">&times;</span>
+            <div class="modal-header">
+                <i class="fas fa-star" style="font-size: 1.8rem;"></i>
+                <h2>Поделитесь впечатлениями</h2>
+            </div>
+            <div class="modal-body">
+                <form id="review-form">
+                    <select id="review-route" required style="width:100%; padding:0.8rem; border-radius:60px; border:1px solid #e2e8f0; margin-bottom:1rem;">
+                        <option value="">Выберите маршрут</option>
+                    </select>
+                    <div class="star-rating-input" id="star-input">
+                        <i class="far fa-star" data-value="1"></i>
+                        <i class="far fa-star" data-value="2"></i>
+                        <i class="far fa-star" data-value="3"></i>
+                        <i class="far fa-star" data-value="4"></i>
+                        <i class="far fa-star" data-value="5"></i>
+                    </div>
+                    <input type="hidden" id="review-rating" value="0">
+                    <textarea id="review-text" rows="4" placeholder="Расскажите о своих впечатлениях..." maxlength="1000" required></textarea>
+                    <div style="text-align:right; font-size:0.7rem; color:#94a3b8; margin-top:0.3rem;"><span id="char-count">0</span>/1000</div>
+                    <button type="submit" class="btn-primary btn-block" style="margin-top:1rem;">Опубликовать отзыв</button>
+                    <div id="review-message" class="message"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        // БАЗА ДАННЫХ МАРШРУТОВ (12 штук)
+        const routesList = [
+            { id: 1, name: "Золотое кольцо России" }, { id: 2, name: "Париж и замки Луары" },
+            { id: 3, name: "Токио — Киото — Осака" }, { id: 4, name: "Запад США: парки и каньоны" },
+            { id: 5, name: "Италия: Рим — Флоренция — Венеция" }, { id: 6, name: "Таиланд: Бангкок и острова" },
+            { id: 7, name: "Лондон и Шотландия" }, { id: 8, name: "Дубай и Абу-Даби" },
+            { id: 9, name: "Бали: райский остров" }, { id: 10, name: "Норвегия: фьорды" },
+            { id: 11, name: "Португалия: Лиссабон и Алгарве" }, { id: 12, name: "Марокко: Марракеш и Сахара" }
+        ];
+
+        // БАЗА ОТЗЫВОВ
+        let reviewsDB = [
+            { id: 1, user: "Анна Смирнова", rating: 5, text: "Отличный сервис! Помогли организовать поездку в Париж. Всё было на высшем уровне! Обязательно обращусь еще раз.", avatar: "https://randomuser.me/api/portraits/women/1.jpg", date: "2025-01-15", routeId: 2, routeName: "Париж и замки Луары", helpful: 24, likedBy: [] },
+            { id: 2, user: "Михаил Петров", rating: 4, text: "Удобный планировщик, много полезной информации. В целом всё отлично. Немного не хватило информации о транспорте.", avatar: "https://randomuser.me/api/portraits/men/1.jpg", date: "2025-01-10", routeId: 1, routeName: "Золотое кольцо России", helpful: 12, likedBy: [] },
+            { id: 3, user: "Елена Козлова", rating: 5, text: "Лучший сайт для планирования путешествий! Пользуюсь уже год, очень довольна. Всем рекомендую!", avatar: "https://randomuser.me/api/portraits/women/2.jpg", date: "2025-01-05", routeId: 3, routeName: "Токио — Киото — Осака", helpful: 45, likedBy: [] },
+            { id: 4, user: "Дмитрий Иванов", rating: 5, text: "США — невероятно! Каньоны впечатляют! Маршрут составлен идеально.", avatar: "https://randomuser.me/api/portraits/men/2.jpg", date: "2024-12-20", routeId: 4, routeName: "Запад США: парки и каньоны", helpful: 31, likedBy: [] },
+            { id: 5, user: "Ольга Сидорова", rating: 3, text: "Хороший сервис, но хотелось бы больше отелей с бассейнами. В остальном всё понравилось.", avatar: "https://randomuser.me/api/portraits/women/3.jpg", date: "2024-12-18", routeId: 5, routeName: "Италия: Рим — Флоренция — Венеция", helpful: 8, likedBy: [] },
+            { id: 6, user: "Сергей Николаев", rating: 5, text: "Таиланд — рай! Острова, еда, люди — всё супер. Организация на высоте.", avatar: "https://randomuser.me/api/portraits/men/3.jpg", date: "2024-12-12", routeId: 6, routeName: "Таиланд: Бангкок и острова", helpful: 52, likedBy: [] },
+            { id: 7, user: "Мария Волкова", rating: 5, text: "Лондон и Шотландия — поездка мечты! Всё продумано до мелочей.", avatar: "https://randomuser.me/api/portraits/women/4.jpg", date: "2024-12-05", routeId: 7, routeName: "Лондон и Шотландия", helpful: 19, likedBy: [] },
+            { id: 8, user: "Алексей Морозов", rating: 4, text: "Дубай — роскошь и комфорт. Отель был шикарный. Немного дороговато, но оно того стоит!", avatar: "https://randomuser.me/api/portraits/men/4.jpg", date: "2024-11-28", routeId: 8, routeName: "Дубай и Абу-Даби", helpful: 14, likedBy: [] }
+        ];
+
+        let currentSort = "date";
+        let activeFilters = { rating: "all", routeId: "all", period: "all" };
+        let selectedFilters = { rating: "all", routeId: "all", period: "all" };
+
+        function loadReviews() {
+            const saved = localStorage.getItem("traveline_reviews");
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) reviewsDB = parsed;
+                } catch(e) {}
+            }
+            localStorage.setItem("traveline_reviews", JSON.stringify(reviewsDB));
+            updateStats();
+            renderFiltersSelect();
+            filterAndRender();
+        }
+
+        function saveReviews() { localStorage.setItem("traveline_reviews", JSON.stringify(reviewsDB)); }
+
+        function updateStats() {
+            document.getElementById("total-reviews").textContent = reviewsDB.length;
+            const avg = reviewsDB.length > 0 ? (reviewsDB.reduce((s, r) => s + r.rating, 0) / reviewsDB.length).toFixed(1) : 0;
+            document.getElementById("avg-rating").textContent = avg;
+            const uniqueRoutes = new Set(reviewsDB.map(r => r.routeId)).size;
+            document.getElementById("routes-count").textContent = uniqueRoutes;
+            const totalLikes = reviewsDB.reduce((s, r) => s + (r.helpful || 0), 0);
+            document.getElementById("total-likes").textContent = totalLikes;
+        }
+
+        function renderFiltersSelect() {
+            const select = document.getElementById("route-filter");
+            const reviewSelect = document.getElementById("review-route");
+            if (select) {
+                select.innerHTML = '<option value="all">Все маршруты</option>' + routesList.map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join("");
+            }
+            if (reviewSelect) {
+                reviewSelect.innerHTML = '<option value="">Выберите маршрут</option>' + routesList.map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join("");
+            }
+        }
+
+        function applyFilters() {
+            activeFilters = { ...selectedFilters };
+            filterAndRender();
+            showToast("Фильтры применены", "success");
+        }
+
+        function resetFilters() {
+            selectedFilters = { rating: "all", routeId: "all", period: "all" };
+            activeFilters = { rating: "all", routeId: "all", period: "all" };
+            document.querySelectorAll(".rating-btn").forEach(btn => {
+                btn.classList.remove("active");
+                if (btn.dataset.rating === "all") btn.classList.add("active");
+            });
+            document.getElementById("route-filter").value = "all";
+            document.getElementById("period-filter").value = "all";
+            filterAndRender();
+            showToast("Фильтры сброшены", "info");
+        }
+
+        function filterAndRender() {
+            let filtered = [...reviewsDB];
+            
+            if (activeFilters.rating !== "all") {
+                filtered = filtered.filter(r => r.rating == activeFilters.rating);
+            }
+            
+            if (activeFilters.routeId !== "all") {
+                filtered = filtered.filter(r => r.routeId == activeFilters.routeId);
+            }
+            
+            if (activeFilters.period !== "all") {
+                const now = new Date();
+                let days = 0;
+                if (activeFilters.period === "week") days = 7;
+                else if (activeFilters.period === "month") days = 30;
+                else if (activeFilters.period === "year") days = 365;
+                if (days > 0) {
+                    const cutoff = new Date();
+                    cutoff.setDate(now.getDate() - days);
+                    filtered = filtered.filter(r => new Date(r.date) >= cutoff);
+                }
+            }
+            
+            if (currentSort === "date") filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+            else if (currentSort === "rating") filtered.sort((a, b) => b.rating - a.rating);
+            else if (currentSort === "helpful") filtered.sort((a, b) => (b.helpful || 0) - (a.helpful || 0));
+            
+            renderReviews(filtered);
+        }
+
+        function renderReviews(reviews) {
+            const container = document.getElementById("reviews-container");
+            if (!container) return;
+            if (reviews.length === 0) {
+                container.innerHTML = `<div class="empty-reviews"><i class="fas fa-comment-slash"></i><h3>Нет отзывов</h3><p>Попробуйте изменить фильтры или оставьте первый отзыв!</p></div>`;
+                return;
+            }
+            container.innerHTML = reviews.map(review => {
+                const stars = "★".repeat(review.rating) + "☆".repeat(5 - review.rating);
+                const isLiked = checkIfLiked(review.id);
+                return `
+                    <div class="review-card">
+                        <div class="review-header">
+                            <img class="review-avatar" src="${review.avatar}" onerror="this.src='https://randomuser.me/api/portraits/women/1.jpg'">
+                            <div class="review-user">
+                                <h4>${escapeHtml(review.user)}</h4>
+                                <div class="review-date">${new Date(review.date).toLocaleDateString("ru-RU")}</div>
+                            </div>
+                            <div class="review-rating">${stars} ${review.rating}</div>
+                        </div>
+                        <div class="review-route"><i class="fas fa-route"></i> ${escapeHtml(review.routeName)}</div>
+                        <div class="review-text">${escapeHtml(review.text)}</div>
+                        <div class="review-footer">
+                            <button class="helpful-btn ${isLiked ? "liked" : ""}" data-id="${review.id}"><i class="fas fa-thumbs-up"></i> <span>Полезно</span></button>
+                            <span class="helpful-count">${review.helpful || 0} человек(а)</span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+            
+            document.querySelectorAll(".helpful-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => likeReview(parseInt(btn.dataset.id)));
+            });
+        }
+
+        function checkIfLiked(reviewId) {
+            const user = getCurrentUser();
+            if (!user) return false;
+            const review = reviewsDB.find(r => r.id === reviewId);
+            return review && review.likedBy && review.likedBy.includes(user.email);
+        }
+
+        function likeReview(reviewId) {
+            const user = getCurrentUser();
+            if (!user) {
+                showToast("Войдите в аккаунт, чтобы оценить отзыв", "error");
+                setTimeout(() => openModal("login-modal"), 1000);
+                return;
+            }
+            const idx = reviewsDB.findIndex(r => r.id === reviewId);
+            if (idx === -1) return;
+            if (!reviewsDB[idx].likedBy) reviewsDB[idx].likedBy = [];
+            if (reviewsDB[idx].likedBy.includes(user.email)) {
+                reviewsDB[idx].likedBy = reviewsDB[idx].likedBy.filter(e => e !== user.email);
+                reviewsDB[idx].helpful = Math.max(0, (reviewsDB[idx].helpful || 0) - 1);
+                showToast("Вы отменили оценку", "info");
+            } else {
+                reviewsDB[idx].likedBy.push(user.email);
+                reviewsDB[idx].helpful = (reviewsDB[idx].helpful || 0) + 1;
+                showToast("Спасибо, ваш голос учтён!", "success");
+            }
+            saveReviews();
+            updateStats();
+            filterAndRender();
+        }
+
+        function addNewReview(routeId, rating, text) {
+            const user = getCurrentUser();
+            if (!user) {
+                showToast("Войдите в аккаунт, чтобы оставить отзыв", "error");
+                setTimeout(() => openModal("login-modal"), 1000);
+                return false;
+            }
+            const route = routesList.find(r => r.id == routeId);
+            if (!route) return false;
+            const newReview = {
+                id: Date.now(),
+                user: user.name || user.email.split("@")[0],
+                rating: rating,
+                text: text.trim(),
+                date: new Date().toISOString().slice(0,10),
+                routeId: routeId,
+                routeName: route.name,
+                avatar: `https://randomuser.me/api/portraits/${Math.random() > 0.5 ? "women" : "men"}/${Math.floor(Math.random()*50)+1}.jpg`,
+                helpful: 0,
+                likedBy: []
+            };
+            reviewsDB.unshift(newReview);
+            saveReviews();
+            updateStats();
+            filterAndRender();
+            return true;
+        }
+
+        function showToast(msg, type = "success") {
+            const toast = document.createElement("div");
+            toast.className = "toast-notification";
+            toast.style.background = type === "success" ? "#10b981" : "#ef4444";
+            toast.innerHTML = `<i class="fas fa-${type === "success" ? "check-circle" : "exclamation-circle"}"></i> ${msg}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function escapeHtml(str) { if (!str) return ""; return str.replace(/[&<>]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[m]); }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadReviews();
+            
+            // Рейтинг фильтры
+            document.querySelectorAll(".rating-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    document.querySelectorAll(".rating-btn").forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    selectedFilters.rating = btn.dataset.rating;
+                });
+            });
+            
+            document.getElementById("route-filter")?.addEventListener("change", (e) => { selectedFilters.routeId = e.target.value; });
+            document.getElementById("period-filter")?.addEventListener("change", (e) => { selectedFilters.period = e.target.value; });
+            document.getElementById("apply-filters")?.addEventListener("click", applyFilters);
+            document.getElementById("reset-filters")?.addEventListener("click", resetFilters);
+            
+            // Сортировка
+            document.querySelectorAll(".sort-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    document.querySelectorAll(".sort-btn").forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    currentSort = btn.dataset.sort;
+                    filterAndRender();
+                });
+            });
+            
+            // Модалка отзыва
+            document.getElementById("open-review-modal")?.addEventListener("click", () => openModal("review-modal"));
+            
+            // Звезды рейтинга
+            const stars = document.querySelectorAll("#star-input i");
+            const ratingHidden = document.getElementById("review-rating");
+            stars.forEach(star => {
+                star.addEventListener("click", () => {
+                    const val = parseInt(star.dataset.value);
+                    ratingHidden.value = val;
+                    stars.forEach(s => {
+                        if (parseInt(s.dataset.value) <= val) {
+                            s.classList.remove("far"); s.classList.add("fas", "active");
+                        } else {
+                            s.classList.remove("fas", "active"); s.classList.add("far");
+                        }
+                    });
+                });
+            });
+            
+            const textarea = document.getElementById("review-text");
+            const charSpan = document.getElementById("char-count");
+            textarea?.addEventListener("input", () => { if (charSpan) charSpan.textContent = textarea.value.length; });
+            
+            document.getElementById("review-form")?.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const routeId = document.getElementById("review-route").value;
+                const rating = parseInt(ratingHidden.value);
+                const text = document.getElementById("review-text").value.trim();
+                const msgDiv = document.getElementById("review-message");
+                if (!routeId) { msgDiv.innerHTML = "Выберите маршрут"; msgDiv.className = "message error"; return; }
+                if (rating === 0) { msgDiv.innerHTML = "Поставьте оценку"; msgDiv.className = "message error"; return; }
+                if (text.length < 10) { msgDiv.innerHTML = "Отзыв должен содержать не менее 10 символов"; msgDiv.className = "message error"; return; }
+                if (addNewReview(parseInt(routeId), rating, text)) {
+                    msgDiv.innerHTML = "Спасибо за отзыв!";
+                    msgDiv.className = "message success";
+                    document.getElementById("review-form").reset();
+                    ratingHidden.value = 0;
+                    stars.forEach(s => { s.classList.remove("fas", "active"); s.classList.add("far"); });
+                    if (charSpan) charSpan.textContent = 0;
+                    setTimeout(() => { closeModal("review-modal"); msgDiv.innerHTML = ""; }, 1500);
+                } else {
+                    msgDiv.innerHTML = "Ошибка при добавлении";
+                    msgDiv.className = "message error";
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Блог — TravelLine</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Единый зеленый блок-шапка */
+        .page-hero {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 32px;
+            padding: 3rem 2rem;
+            margin: 2rem 0;
+            text-align: center;
+            color: white;
+        }
+        .page-hero h1 {
+            color: white;
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+        }
+        .page-hero p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        /* Панель поиска и фильтров */
+        .blog-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 2rem 0;
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 60px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .search-blog {
+            display: flex;
+            flex: 1;
+            max-width: 400px;
+        }
+        .search-blog input {
+            flex: 1;
+            padding: 0.7rem 1.2rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 60px 0 0 60px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .search-blog input:focus {
+            border-color: #10b981;
+        }
+        .search-blog button {
+            background: #10b981;
+            border: none;
+            padding: 0.7rem 1.2rem;
+            border-radius: 0 60px 60px 0;
+            color: white;
+            cursor: pointer;
+        }
+        .category-filters {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .category-btn {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .category-btn.active {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+        .category-btn:hover:not(.active) {
+            background: #f0fdf4;
+            border-color: #10b981;
+        }
+
+        /* Сетка блога */
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        .blog-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .blog-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 32px rgba(0,0,0,0.12);
+        }
+        .blog-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+        .blog-card:hover .blog-image {
+            transform: scale(1.03);
+        }
+        .blog-content {
+            padding: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .blog-category {
+            display: inline-block;
+            background: #f0fdf4;
+            color: #10b981;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.25rem 0.8rem;
+            border-radius: 40px;
+            margin-bottom: 0.8rem;
+            width: fit-content;
+        }
+        .blog-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #065f46;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+        }
+        .blog-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-bottom: 0.8rem;
+        }
+        .blog-preview {
+            color: #64748b;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+            flex: 1;
+        }
+        .blog-stats {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+            padding-top: 0.8rem;
+            border-top: 1px solid #e2e8f0;
+        }
+        .stats-views, .stats-likes {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            color: #94a3b8;
+        }
+        .like-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            color: #94a3b8;
+            transition: all 0.2s;
+            padding: 0;
+        }
+        .like-btn:hover {
+            color: #ef4444;
+        }
+        .like-btn.liked {
+            color: #ef4444;
+        }
+        .like-btn.liked i {
+            font-weight: 900;
+        }
+        .read-more {
+            color: #10b981;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            margin-top: 0.5rem;
+            cursor: pointer;
+        }
+
+        /* Пустое состояние */
+        .empty-blog {
+            text-align: center;
+            padding: 4rem;
+            background: white;
+            border-radius: 28px;
+        }
+        .empty-blog i {
+            font-size: 3rem;
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+        }
+
+        /* Модальное окно статьи */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
+            z-index: 10001;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 32px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 0;
+        }
+        .modal-header {
+            background: linear-gradient(135deg, #10b981, #059669);
+            padding: 1.5rem;
+            color: white;
+            position: relative;
+        }
+        .modal-header h2 {
+            color: white;
+            margin: 0;
+            font-size: 1.3rem;
+            padding-right: 2rem;
+        }
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1.2rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: white;
+            opacity: 0.8;
+        }
+        .modal-close:hover { opacity: 1; }
+        .modal-body {
+            padding: 1.8rem;
+        }
+        .modal-image {
+            width: 100%;
+            border-radius: 20px;
+            margin-bottom: 1rem;
+        }
+        .modal-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-bottom: 1rem;
+        }
+        .modal-text {
+            color: #334155;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+        .toast-notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #10b981;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @media (max-width: 768px) {
+            .blog-controls {
+                flex-direction: column;
+                align-items: stretch;
+                border-radius: 24px;
+            }
+            .search-blog { max-width: none; }
+            .blog-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="header-placeholder"></div>
+
+    <main class="container">
+        <!-- ЗЕЛЕНЫЙ БЛОК-ШАПКА -->
+        <section class="page-hero">
+            <h1><i class="fas fa-newspaper"></i> Блог о путешествиях</h1>
+            <p>Советы, вдохновение и лайфхаки от опытных путешественников</p>
+        </section>
+
+        <!-- ПОИСК И ФИЛЬТРЫ -->
+        <div class="blog-controls">
+            <div class="search-blog">
+                <input type="text" id="search-input" placeholder="Поиск статей...">
+                <button id="search-btn"><i class="fas fa-search"></i></button>
+            </div>
+            <div class="category-filters" id="category-filters">
+                <button class="category-btn active" data-category="all">Все</button>
+                <button class="category-btn" data-category="tips">Советы</button>
+                <button class="category-btn" data-category="destinations">Направления</button>
+                <button class="category-btn" data-category="gastronomy">Гастрономия</button>
+                <button class="category-btn" data-category="budget">Бюджет</button>
+            </div>
+        </div>
+
+        <!-- СЕТКА СТАТЕЙ -->
+        <div id="blog-container" class="blog-grid"></div>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <!-- МОДАЛЬНОЕ ОКНО СТАТЬИ -->
+    <div id="article-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title"></h2>
+                <span class="modal-close" onclick="closeModal('article-modal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <img id="modal-image" class="modal-image" src="" alt="" onerror="this.src='https://placehold.co/600x300'">
+                <div class="modal-meta">
+                    <span id="modal-date"></span>
+                    <span id="modal-author"></span>
+                    <span id="modal-category"></span>
+                </div>
+                <div id="modal-text" class="modal-text"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        // КЛЮЧ ДЛЯ ХРАНЕНИЯ ЛАЙКОВ
+        const LIKES_STORAGE_KEY = 'blog_likes';
+
+        // БАЗА ДАННЫХ СТАТЕЙ
+        let blogPosts = [
+            { 
+                id: 1, 
+                title: "10 мест, которые нужно посетить в 2026 году", 
+                preview: "Собрали для вас самые актуальные направления, которые станут хитами этого года. От скрытых пляжей Таиланда до горных деревень Италии.", 
+                image: "images/1.avif", 
+                date: "01.03.2026", 
+                author: "Марина Волкова",
+                category: "destinations",
+                views: 2345,
+                likes: 189,
+                fullText: "Каждый год открывает новые горизонты для путешественников. В 2026 году особенно популярными станут: албанская ривьера с ее кристально чистой водой, грузинский город Сигнахи с видом на Алазанскую долину, колумбийский город Медельин, который превратился из опасного в один из самых инновационных городов мира, а также португальские Азорские острова — настоящий рай для любителей природы. Не забудьте про японский город Осаку с ее невероятной уличной едой и вьетнамский город Хойан с тысячей фонариков."
+            },
+            { 
+                id: 2, 
+                title: "Как сэкономить на авиабилетах: 5 проверенных способов", 
+                preview: "Рассказываем, когда и где лучше покупать билеты, чтобы не переплачивать. Секреты, которые знают опытные путешественники.", 
+                image: "images/2.jpg", 
+                date: "25.02.2026", 
+                author: "Алексей Смирнов",
+                category: "budget",
+                views: 1856,
+                likes: 245,
+                fullText: "Самый дешевый день для покупки авиабилетов — вторник. Лучшее время для бронирования — за 6-8 недель до вылета. Используйте режим инкогнито при поиске — сайты могут повышать цены при повторных запросах. Подпишитесь на рассылки авиакомпаний — так вы первыми узнаете о распродажах. И главный совет: летайте в будние дни, особенно во вторник и среду — билеты на 30% дешевле, чем на выходные."
+            },
+            { 
+                id: 3, 
+                title: "Путешествие с ручной кладью: что нужно знать", 
+                preview: "Как упаковать всё необходимое в маленькую сумку и не нарушить правила авиакомпаний. Полный гайд для минималистов.", 
+                image: "images/3.webp", 
+                date: "20.02.2026", 
+                author: "Елена Петрова",
+                category: "tips",
+                views: 1234,
+                likes: 98,
+                fullText: "Правила ручной клади отличаются у разных авиакомпаний. У лоукостеров строже: часто разрешена только одна сумка 40x30x20 см. Используйте вакуумные пакеты для одежды — они экономят до 50% места. Жидкости — только в емкостях до 100 мл, все в одном прозрачном пакете. Обувь надевайте самую громоздкую на себя. И помните: электронику, пауэрбанки и лекарства всегда берите в ручную кладь."
+            },
+            { 
+                id: 4, 
+                title: "Гастрономический гид по Азии", 
+                preview: "Что попробовать в Таиланде, Вьетнаме, Японии и Корее. Топ-20 блюд, которые нельзя пропустить.", 
+                image: "images/4.webp", 
+                date: "15.02.2026", 
+                author: "Марина Волкова",
+                category: "gastronomy",
+                views: 3021,
+                likes: 412,
+                fullText: "Таиланд: том ям, пад тай, манго с клейким рисом. Вьетнам: фо бо (суп с говядиной), бань ми (сэндвич), яичный кофе. Япония: рамен, онигири, такояки, моти. Корея: кимчи, пулькоги, пибимпап, чимак (жареная курица с пивом). И главный совет: ешьте там, где много местных — это знак качества и дешевизны."
+            },
+            { 
+                id: 5, 
+                title: "Один день в Риме: маршрут для туриста", 
+                preview: "Как увидеть главные достопримечательности за 24 часа. Оптимальный пешеходный маршрут по Вечному городу.", 
+                image: "images/5.webp", 
+                date: "10.02.2026", 
+                author: "Дмитрий Козлов",
+                category: "destinations",
+                views: 987,
+                likes: 76,
+                fullText: "Начните с Колизея и Римского форума (купите билет онлайн заранее). Затем поднимитесь на Капитолийский холм — оттуда открывается лучший вид на форум. После обеда — Пантеон и фонтан Треви (не забудьте бросить монетку!). Затем Испанская лестница и вилла Боргезе. Завершите день ужином в Трастевере — самом атмосферном районе Рима."
+            },
+            { 
+                id: 6, 
+                title: "Страховка для путешествий: нужна или нет?", 
+                preview: "Разбираемся, когда без страховки не обойтись и как выбрать лучший полис.", 
+                image: "images/6.jpg", 
+                date: "05.02.2026", 
+                author: "Алексей Смирнов",
+                category: "tips",
+                views: 756,
+                likes: 54,
+                fullText: "Медицинская страховка обязательна для въезда в страны Шенгена. Но даже там, где она не требуется, лучше ее оформить — лечение за границей может стоить десятки тысяч евро. Выбирайте полис с покрытием от 30 000 €, включая экстренную стоматологию и репатриацию. Читайте исключения — алкогольное опьянение и экстремальные виды спорта часто не покрываются. Лучшие страховые: ERV, Allianz, Tripinsurance."
+            }
+        ];
+
+        let currentFilter = "all";
+        let currentSearch = "";
+
+        // Функция для получения сохраненных лайков
+        function getLikedPosts() {
+            const liked = localStorage.getItem(LIKES_STORAGE_KEY);
+            return liked ? JSON.parse(liked) : [];
+        }
+
+        // Функция для сохранения лайков
+        function saveLikedPosts(likedPosts) {
+            localStorage.setItem(LIKES_STORAGE_KEY, JSON.stringify(likedPosts));
+        }
+
+        // Функция для проверки, лайкнул ли пользователь пост
+        function isPostLiked(postId) {
+            const likedPosts = getLikedPosts();
+            return likedPosts.includes(postId);
+        }
+
+        // Функция для обработки лайка
+        function toggleLike(event, postId, currentLikes) {
+            event.stopPropagation(); // Останавливаем всплытие, чтобы не открывать статью
+            
+            const user = getCurrentUser();
+            if (!user) {
+                showToast('Войдите в аккаунт, чтобы поставить лайк', 'error');
+                setTimeout(() => openModal('login-modal'), 1500);
+                return false;
+            }
+            
+            let likedPosts = getLikedPosts();
+            const post = blogPosts.find(p => p.id === postId);
+            
+            if (!post) return;
+            
+            if (likedPosts.includes(postId)) {
+                // Убираем лайк
+                likedPosts = likedPosts.filter(id => id !== postId);
+                post.likes--;
+                showToast('Лайк удален', 'info');
+            } else {
+                // Добавляем лайк
+                likedPosts.push(postId);
+                post.likes++;
+                showToast('Спасибо за лайк!', 'success');
+            }
+            
+            saveLikedPosts(likedPosts);
+            renderBlog(); // Перерисовываем блог
+        }
+
+        function getCurrentUser() {
+            return JSON.parse(localStorage.getItem('currentUser'));
+        }
+
+        function renderBlog() {
+            const container = document.getElementById("blog-container");
+            if (!container) return;
+
+            let filtered = [...blogPosts];
+            
+            if (currentFilter !== "all") {
+                filtered = filtered.filter(post => post.category === currentFilter);
+            }
+            
+            if (currentSearch.trim() !== "") {
+                const search = currentSearch.toLowerCase();
+                filtered = filtered.filter(post => 
+                    post.title.toLowerCase().includes(search) || 
+                    post.preview.toLowerCase().includes(search) ||
+                    post.author.toLowerCase().includes(search)
+                );
+            }
+            
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-blog">
+                        <i class="fas fa-search"></i>
+                        <h3>Ничего не найдено</h3>
+                        <p>Попробуйте изменить поиск или выбрать другую категорию</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = filtered.map(post => {
+                const isLiked = isPostLiked(post.id);
+                return `
+                    <div class="blog-card">
+                        <img class="blog-image" src="${post.image}" alt="${post.title}" onerror="this.src='https://placehold.co/600x400?text=Travel'">
+                        <div class="blog-content">
+                            <span class="blog-category">${getCategoryName(post.category)}</span>
+                            <h3 class="blog-title">${escapeHtml(post.title)}</h3>
+                            <div class="blog-meta">
+                                <span><i class="far fa-calendar-alt"></i> ${post.date}</span>
+                                <span><i class="far fa-user"></i> ${post.author}</span>
+                            </div>
+                            <p class="blog-preview">${escapeHtml(post.preview.substring(0, 100))}...</p>
+                            <div class="blog-stats">
+                                <span class="stats-views"><i class="far fa-eye"></i> ${post.views}</span>
+                                <button class="like-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike(event, ${post.id}, ${post.likes})">
+                                    <i class="fas fa-heart"></i> <span>${post.likes}</span>
+                                </button>
+                            </div>
+                            <div class="read-more" onclick="openArticle(${post.id})">Читать статью <i class="fas fa-arrow-right"></i></div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function getCategoryName(cat) {
+            const categories = {
+                tips: "💡 Советы",
+                destinations: "📍 Направления",
+                gastronomy: "🍜 Гастрономия",
+                budget: "💰 Бюджет"
+            };
+            return categories[cat] || "📝 Статья";
+        }
+
+        function openArticle(id) {
+            const post = blogPosts.find(p => p.id === id);
+            if (!post) return;
+            
+            document.getElementById("modal-title").textContent = post.title;
+            document.getElementById("modal-image").src = post.image;
+            document.getElementById("modal-date").innerHTML = `<i class="far fa-calendar-alt"></i> ${post.date}`;
+            document.getElementById("modal-author").innerHTML = `<i class="far fa-user"></i> ${post.author}`;
+            document.getElementById("modal-category").innerHTML = `<i class="fas fa-tag"></i> ${getCategoryName(post.category)}`;
+            document.getElementById("modal-text").innerHTML = `<p>${escapeHtml(post.fullText)}</p>`;
+            
+            openModal("article-modal");
+            
+            // Обновляем просмотры
+            post.views++;
+            renderBlog();
+        }
+
+        function escapeHtml(str) { 
+            if (!str) return ""; 
+            return str.replace(/[&<>]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[m]);
+        }
+
+        function showToast(message, type = "success") {
+            const toast = document.createElement("div");
+            toast.className = "toast-notification";
+            toast.style.background = type === "success" ? "#10b981" : "#ef4444";
+            toast.innerHTML = `<i class="fas fa-${type === "success" ? "check-circle" : "exclamation-circle"}"></i> ${message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderBlog();
+            
+            // Фильтры по категориям
+            document.querySelectorAll(".category-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    document.querySelectorAll(".category-btn").forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    currentFilter = btn.dataset.category;
+                    renderBlog();
+                });
+            });
+            
+            // Поиск
+            const searchInput = document.getElementById("search-input");
+            const searchBtn = document.getElementById("search-btn");
+            
+            function performSearch() {
+                currentSearch = searchInput.value;
+                renderBlog();
+            }
+            
+            searchBtn?.addEventListener("click", performSearch);
+            searchInput?.addEventListener("keypress", (e) => {
+                if (e.key === "Enter") performSearch();
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>О нас — TravelLine</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Единый зеленый блок-шапка */
+        .page-hero {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 32px;
+            padding: 3rem 2rem;
+            margin: 2rem 0;
+            text-align: center;
+            color: white;
+        }
+        .page-hero h1 {
+            color: white;
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+        }
+        .page-hero p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        /* Секция миссии */
+        .mission-section {
+            background: white;
+            border-radius: 32px;
+            padding: 2.5rem;
+            margin: 2rem 0;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        .mission-icon {
+            font-size: 3rem;
+            color: #10b981;
+            margin-bottom: 1rem;
+        }
+        .mission-section h2 {
+            color: #065f46;
+            margin-bottom: 1rem;
+        }
+        .mission-section p {
+            color: #64748b;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Статистика */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.8rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+        }
+        .stat-card i {
+            font-size: 2.5rem;
+            color: #10b981;
+            margin-bottom: 0.8rem;
+        }
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #065f46;
+        }
+        .stat-label {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+        }
+
+        /* Секция "Почему мы" */
+        .features-section {
+            margin: 3rem 0;
+        }
+        .features-section h2 {
+            text-align: center;
+            color: #065f46;
+            margin-bottom: 2rem;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+        .feature-item {
+            background: white;
+            border-radius: 24px;
+            padding: 1.8rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        .feature-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+        }
+        .feature-item i {
+            font-size: 2rem;
+            color: #10b981;
+            margin-bottom: 1rem;
+        }
+        .feature-item h3 {
+            color: #065f46;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+        .feature-item p {
+            color: #64748b;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        /* Команда */
+        .team-section {
+            margin: 3rem 0;
+        }
+        .team-section h2 {
+            text-align: center;
+            color: #065f46;
+            margin-bottom: 2rem;
+        }
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.8rem;
+        }
+        .team-card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        .team-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+        }
+        .team-card img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 1rem;
+        }
+        .team-card h3 {
+            color: #065f46;
+            font-size: 1.1rem;
+            margin-bottom: 0.2rem;
+        }
+        .team-card .position {
+            color: #10b981;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .team-card .bio {
+            color: #64748b;
+            font-size: 0.8rem;
+            line-height: 1.4;
+        }
+
+        /* Таймлайн истории */
+        .timeline-section {
+            margin: 3rem 0;
+        }
+        .timeline-section h2 {
+            text-align: center;
+            color: #065f46;
+            margin-bottom: 2rem;
+        }
+        .timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: #10b981;
+            opacity: 0.3;
+        }
+        .timeline-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        .timeline-item:nth-child(odd) {
+            flex-direction: row;
+        }
+        .timeline-item:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+        .timeline-year {
+            width: 45%;
+            text-align: right;
+            padding-right: 2rem;
+        }
+        .timeline-year span {
+            background: #10b981;
+            color: white;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        .timeline-content {
+            width: 45%;
+            background: white;
+            padding: 1rem 1.2rem;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .timeline-content h4 {
+            color: #065f46;
+            margin-bottom: 0.3rem;
+        }
+        .timeline-content p {
+            color: #64748b;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+        .timeline-item:nth-child(even) .timeline-year {
+            text-align: left;
+            padding-right: 0;
+            padding-left: 2rem;
+        }
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .features-grid { grid-template-columns: 1fr; }
+            .team-grid { grid-template-columns: repeat(2, 1fr); }
+            .timeline::before { left: 20px; }
+            .timeline-item,
+            .timeline-item:nth-child(odd),
+            .timeline-item:nth-child(even) {
+                flex-direction: column;
+                margin-left: 2rem;
+            }
+            .timeline-year,
+            .timeline-content {
+                width: 100%;
+                text-align: left;
+                padding: 0;
+            }
+            .timeline-year { margin-bottom: 0.5rem; }
+            .timeline-year span { display: inline-block; }
+        }
+        @media (max-width: 480px) {
+            .team-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="header-placeholder"></div>
+
+    <main class="container">
+        <!-- ЗЕЛЕНЫЙ БЛОК-ШАПКА -->
+        <section class="page-hero">
+            <h1><i class="fas fa-users"></i> О компании</h1>
+            <p>TravelLine — лаборатория твоих идеальных путешествий</p>
+        </section>
+
+        <!-- МИССИЯ -->
+        <div class="mission-section">
+            <div class="mission-icon"><i class="fas fa-compass"></i></div>
+            <h2>Наша миссия</h2>
+            <p>Сделать путешествия доступными, удобными и вдохновляющими для каждого. Мы помогаем самостоятельным путешественникам открывать мир без границ, экономя время и деньги на планировании.</p>
+        </div>
+
+        <!-- СТАТИСТИКА -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-globe-americas"></i>
+                <div class="stat-number">127</div>
+                <div class="stat-label">стран в нашей базе</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-users"></i>
+                <div class="stat-number">250k+</div>
+                <div class="stat-label">довольных путешественников</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-hotel"></i>
+                <div class="stat-number">50k+</div>
+                <div class="stat-label">проверенных отелей</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-star"></i>
+                <div class="stat-number">4.9</div>
+                <div class="stat-label">средняя оценка</div>
+            </div>
+        </div>
+
+        <!-- ПОЧЕМУ МЫ -->
+        <div class="features-section">
+            <h2>Почему выбирают TravelLine</h2>
+            <div class="features-grid">
+                <div class="feature-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>Безопасная оплата</h3>
+                    <p>Защита ваших данных и платежей. Все транзакции проходят через защищенные каналы.</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-headset"></i>
+                    <h3>Поддержка 24/7</h3>
+                    <p>Наша команда всегда на связи и готова помочь в любой ситуации в любое время суток.</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <h3>Лучшая цена</h3>
+                    <p>Гарантируем лучшие цены на отели и билеты. Найдете дешевле — вернем разницу.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- КОМАНДА -->
+        <div class="team-section">
+            <h2><i class="fas fa-heart" style="color: #10b981;"></i> Наша команда</h2>
+            <div class="team-grid">
+                <div class="team-card">
+                    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Алексей Смирнов">
+                    <h3>Алексей Смирнов</h3>
+                    <div class="position">Основатель, CEO</div>
+                    <div class="bio">Объехал 78 стран. Мечтает побывать на всех континентах. Любит горы и кофе.</div>
+                </div>
+                <div class="team-card">
+                    <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Марина Волкова">
+                    <h3>Марина Волкова</h3>
+                    <div class="position">Главный редактор</div>
+                    <div class="bio">Автор 200+ статей о путешествиях. Знает всё о скрытых жемчужинах Европы.</div>
+                </div>
+                <div class="team-card">
+                    <img src="https://randomuser.me/api/portraits/men/45.jpg" alt="Дмитрий Козлов">
+                    <h3>Дмитрий Козлов</h3>
+                    <div class="position">Технический директор</div>
+                    <div class="bio">Отвечает за алгоритмы подбора маршрутов. Программист с душой путешественника.</div>
+                </div>
+                <div class="team-card">
+                    <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Елена Петрова">
+                    <h3>Елена Петрова</h3>
+                    <div class="position">Руководитель поддержки</div>
+                    <div class="bio">Говорит на 5 языках. Всегда знает, как решить любую проблему путешественника.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ИСТОРИЯ КОМПАНИИ (ТАЙМЛАЙН) -->
+        <div class="timeline-section">
+            <h2><i class="fas fa-history"></i> История TravelLine</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-year"><span>2018</span></div>
+                    <div class="timeline-content">
+                        <h4>Идея рождения</h4>
+                        <p>Встреча основателей в кафе Москвы. Рождение идеи создать сервис для самостоятельных путешественников.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year"><span>2020</span></div>
+                    <div class="timeline-content">
+                        <h4>Запуск первой версии</h4>
+                        <p>Старт проекта с 50 маршрутами по России. Первые 1000 пользователей за месяц.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year"><span>2022</span></div>
+                    <div class="timeline-content">
+                        <h4>Расширение возможностей</h4>
+                        <p>Добавлены модули бронирования отелей, поиска транспорта и планировщик путешествий.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year"><span>2024</span></div>
+                    <div class="timeline-content">
+                        <h4>Запуск мобильного приложения</h4>
+                        <p>TravelLine становится доступным на iOS и Android. 500+ маршрутов по всему миру.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year"><span>2026</span></div>
+                    <div class="timeline-content">
+                        <h4>Лидер рынка</h4>
+                        <p>№1 среди туристических порталов для самостоятельных путешествий в России и СНГ.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ЦИТАТА -->
+        <div class="mission-section" style="background: linear-gradient(135deg, #f0fdf4, #dcfce7);">
+            <div class="mission-icon"><i class="fas fa-quote-right"></i></div>
+            <h2 style="color: #065f46;">"Путешествия — единственная вещь, покупая которую, становишься богаче"</h2>
+            <p style="color: #64748b;">Присоединяйтесь к сообществу TravelLine и открывайте мир вместе с нами!</p>
+        </div>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Анимация появления статистики при скролле
+        function animateNumbers() {
+            const statNumbers = document.querySelectorAll('.stat-number');
+            statNumbers.forEach(el => {
+                const target = parseInt(el.textContent);
+                if (el.getAttribute('data-animated')) return;
+                el.setAttribute('data-animated', 'true');
+                let current = 0;
+                const increment = target / 50;
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        el.textContent = target.toLocaleString() + (el.textContent.includes('k+') ? 'k+' : '');
+                        clearInterval(timer);
+                    } else {
+                        el.textContent = Math.floor(current).toLocaleString() + (el.textContent.includes('k+') ? 'k+' : '');
+                    }
+                }, 30);
+            });
+        }
+
+        // Проверка видимости элемента
+        function isElementInViewport(el) {
+            const rect = el.getBoundingClientRect();
+            return rect.top < window.innerHeight - 100;
+        }
+
+        // Обработчик скролла для анимации статистики
+        let statsAnimated = false;
+        window.addEventListener('scroll', () => {
+            if (!statsAnimated) {
+                const statsSection = document.querySelector('.stats-grid');
+                if (statsSection && isElementInViewport(statsSection)) {
+                    animateNumbers();
+                    statsAnimated = true;
+                }
+            }
+        });
+
+        // Запускаем проверку при загрузке
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const statsSection = document.querySelector('.stats-grid');
+                if (statsSection && isElementInViewport(statsSection)) {
+                    animateNumbers();
+                    statsAnimated = true;
+                }
+            }, 500);
+        });
+    </script>
+</body>
+</html>

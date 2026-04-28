@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Маршруты — TravelLine</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .routes-hero {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 32px;
+            padding: 3rem 2rem;
+            margin: 2rem 0;
+            text-align: center;
+            color: white;
+        }
+        .routes-hero h1 { color: white; margin-bottom: 0.5rem; font-size: 2rem; }
+        .routes-hero p { opacity: 0.9; }
+
+        .filter-card {
+            background: white;
+            border-radius: 60px;
+            padding: 0.5rem;
+            margin: 2rem 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        .filter-card input {
+            flex: 2;
+            min-width: 200px;
+            padding: 0.9rem 1.5rem;
+            border: none;
+            border-radius: 60px;
+            font-size: 1rem;
+            background: #f8fafc;
+            outline: none;
+        }
+        .filter-card input:focus { background: white; box-shadow: 0 0 0 2px rgba(16,185,129,0.2); }
+        .filter-card select {
+            flex: 1;
+            min-width: 140px;
+            padding: 0.9rem 1.2rem;
+            border: none;
+            border-radius: 60px;
+            background: #f8fafc;
+            cursor: pointer;
+        }
+        .filter-card .btn-outline {
+            background: transparent;
+            border: 1.5px solid #e2e8f0;
+            padding: 0.8rem 1.5rem;
+            white-space: nowrap;
+        }
+        .filter-card .btn-outline:hover { border-color: #10b981; background: rgba(16,185,129,0.05); }
+
+        .results-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .results-count { color: #64748b; font-size: 0.9rem; }
+        .results-count span { font-weight: 700; color: #10b981; font-size: 1.1rem; }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 32px;
+        }
+        .empty-state i { font-size: 4rem; color: #cbd5e1; margin-bottom: 1rem; }
+        .empty-state h3 { color: #475569; margin-bottom: 0.5rem; }
+
+        /* Стили для карточки маршрута */
+        .routes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 28px;
+        }
+        .route-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .route-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+        }
+        .route-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .route-info {
+            padding: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .route-info h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: #065f46;
+        }
+        .route-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+            color: #64748b;
+            font-size: 0.85rem;
+        }
+        .route-meta i {
+            margin-right: 0.25rem;
+            color: #10b981;
+        }
+        .rating-stars {
+            color: #fbbf24;
+            margin: 0.5rem 0;
+            font-size: 0.9rem;
+        }
+        .price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #10b981;
+            margin: 0.5rem 0;
+        }
+        .price small {
+            font-size: 0.75rem;
+            font-weight: 400;
+            color: #64748b;
+        }
+        .route-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .route-actions .btn-primary {
+            flex: 1;
+            text-align: center;
+            padding: 0.6rem 0.75rem;
+            font-size: 0.85rem;
+            min-width: 0;
+            white-space: nowrap;
+        }
+        .fav-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            background: transparent;
+            border: 1.5px solid #e2e8f0;
+            padding: 0.6rem 1rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .fav-btn:hover {
+            border-color: #ef4444;
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.05);
+        }
+        .fav-btn i {
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .filter-card {
+                flex-direction: column;
+                border-radius: 32px;
+                background: transparent;
+                box-shadow: none;
+                gap: 0.75rem;
+            }
+            .filter-card input, .filter-card select, .filter-card button {
+                width: 100%;
+                background: white;
+                border: 1px solid #e2e8f0;
+            }
+            .routes-hero h1 { font-size: 1.6rem; }
+            .route-actions {
+                flex-direction: column;
+            }
+            .route-actions .btn-primary {
+                width: 100%;
+                white-space: normal;
+            }
+            .fav-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .route-actions .btn-primary {
+                font-size: 0.8rem;
+                padding: 0.6rem 0.5rem;
+            }
+            .fav-btn {
+                padding: 0.6rem 0.5rem;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="header-placeholder"></div>
+
+    <main class="container">
+        <div class="routes-hero" id="hero-section">
+            <h1>Исследуй мир с нашими маршрутами</h1>
+            <p>Более 50 уникальных маршрутов по всему миру</p>
+        </div>
+
+        <div class="filter-card">
+            <input type="text" id="search-input" placeholder="Поиск по названию или стране...">
+            <select id="region-select">
+                <option value="all">Все регионы</option>
+                <option value="europe">Европа</option>
+                <option value="asia">Азия</option>
+                <option value="america">Америка</option>
+            </select>
+            <select id="duration-select">
+                <option value="all">Любая длительность</option>
+                <option value="short">3-7 дней</option>
+                <option value="long">8+ дней</option>
+            </select>
+            <button id="reset-btn" class="btn-outline">Сбросить фильтры</button>
+        </div>
+
+        <div class="results-info">
+            <div class="results-count">Найдено <span id="results-count">0</span> маршрутов</div>
+            <div>
+                <button id="sort-price" class="btn-outline btn-small">Сортировать по цене</button>
+                <button id="sort-rating" class="btn-outline btn-small">Сортировать по рейтингу</button>
+            </div>
+        </div>
+
+        <div id="routes-container" class="routes-grid"></div>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        function showToastMessage(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            toast.style.background = type === 'success' ? '#10b981' : '#ef4444';
+            toast.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const regionFromUrl = urlParams.get('region');
+        
+        const regionNames = {
+            'europe': 'Европе',
+            'asia': 'Азии', 
+            'america': 'Америке'
+        };
+        
+        if (regionFromUrl && regionNames[regionFromUrl]) {
+            const heroSection = document.getElementById('hero-section');
+            if (heroSection) {
+                heroSection.innerHTML = `
+                    <h1>Маршруты по ${regionNames[regionFromUrl]}</h1>
+                    <p>Лучшие путешествия по этому региону — откройте для себя новые места</p>
+                `;
+            }
+            setTimeout(() => {
+                const regionSelect = document.getElementById('region-select');
+                if (regionSelect) regionSelect.value = regionFromUrl;
+            }, 50);
+        }
+
+        let currentRoutes = [...allRoutes];
+        let sortBy = null;
+
+        function renderRoutes() {
+            const container = document.getElementById('routes-container');
+            const countSpan = document.getElementById('results-count');
+            
+            if (!container) return;
+            
+            if (currentRoutes.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <h3>Ничего не найдено</h3>
+                        <p>Попробуйте изменить параметры поиска</p>
+                        <button id="empty-reset" class="btn-primary">Сбросить фильтры</button>
+                    </div>
+                `;
+                document.getElementById('empty-reset')?.addEventListener('click', resetFilters);
+                if (countSpan) countSpan.textContent = '0';
+                return;
+            }
+            
+            if (countSpan) countSpan.textContent = currentRoutes.length;
+            
+            container.innerHTML = currentRoutes.map(route => `
+                <div class="route-card">
+                    <img src="${route.image}" alt="${route.name}" onerror="this.src='https://placehold.co/400x200?text=${encodeURIComponent(route.name)}'">
+                    <div class="route-info">
+                        <h3>${route.name}</h3>
+                        <div class="route-meta">
+                            <span><i class="fas fa-map-marker-alt"></i> ${route.country}</span>
+                            <span><i class="far fa-calendar-alt"></i> ${route.days} дней</span>
+                        </div>
+                        <div class="rating-stars">
+                            ${'★'.repeat(Math.floor(route.rating))}${'☆'.repeat(5-Math.floor(route.rating))}
+                            <span style="color:#64748b; margin-left:5px;">${route.rating}</span>
+                        </div>
+                        <div class="price">${route.price.toLocaleString()} ₽ <small>за человека</small></div>
+                        <div class="route-actions">
+                            <button class="btn-primary book-btn" data-id="${route.id}" data-name="${route.name}" data-price="${route.price}">
+                                <i class="fas fa-calendar-check"></i> Забронировать
+                            </button>
+                            <button class="fav-btn" data-id="${route.id}">
+                                <i class="far fa-heart"></i> <span>В избранное</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.querySelectorAll('.book-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const user = JSON.parse(localStorage.getItem('currentUser'));
+                    if (!user) {
+                        showToastMessage('Войдите в аккаунт, чтобы забронировать', 'error');
+                        setTimeout(() => openModal('login-modal'), 1500);
+                        return;
+                    }
+                    const name = btn.dataset.name;
+                    const price = btn.dataset.price;
+                    showToastMessage(`Маршрут "${name}" добавлен! Сумма: ${Number(price).toLocaleString()} ₽`, 'success');
+                });
+            });
+            
+            document.querySelectorAll('.fav-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const user = JSON.parse(localStorage.getItem('currentUser'));
+                    if (!user) {
+                        showToastMessage('Войдите в аккаунт, чтобы добавить в избранное', 'error');
+                        setTimeout(() => openModal('login-modal'), 1500);
+                        return;
+                    }
+                    const icon = btn.querySelector('i');
+                    const span = btn.querySelector('span');
+                    if (icon.classList.contains('far')) {
+                        icon.classList.remove('far');
+                        icon.classList.add('fas');
+                        icon.style.color = '#ef4444';
+                        if (span) span.textContent = 'В избранном';
+                        showToastMessage('Добавлено в избранное', 'success');
+                    } else {
+                        icon.classList.remove('fas');
+                        icon.classList.add('far');
+                        icon.style.color = '';
+                        if (span) span.textContent = 'В избранное';
+                        showToastMessage('Удалено из избранного', 'info');
+                    }
+                });
+            });
+        }
+        
+        function filterRoutes() {
+            const searchTerm = document.getElementById('search-input')?.value.toLowerCase() || '';
+            const region = document.getElementById('region-select')?.value || 'all';
+            const duration = document.getElementById('duration-select')?.value || 'all';
+            
+            let filtered = allRoutes.filter(route => {
+                const matchSearch = route.name.toLowerCase().includes(searchTerm) || 
+                                   route.country.toLowerCase().includes(searchTerm);
+                const matchRegion = region === 'all' || route.region === region;
+                const matchDuration = duration === 'all' || 
+                                     (duration === 'short' && route.days <= 7) || 
+                                     (duration === 'long' && route.days >= 8);
+                return matchSearch && matchRegion && matchDuration;
+            });
+            
+            if (sortBy === 'price') {
+                filtered.sort((a, b) => a.price - b.price);
+            } else if (sortBy === 'rating') {
+                filtered.sort((a, b) => b.rating - a.rating);
+            }
+            
+            currentRoutes = filtered;
+            renderRoutes();
+        }
+        
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('region-select').value = 'all';
+            document.getElementById('duration-select').value = 'all';
+            sortBy = null;
+            filterRoutes();
+            showToastMessage('Фильтры сброшены', 'info');
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                filterRoutes();
+            }, 100);
+            
+            document.getElementById('search-input')?.addEventListener('input', filterRoutes);
+            document.getElementById('region-select')?.addEventListener('change', filterRoutes);
+            document.getElementById('duration-select')?.addEventListener('change', filterRoutes);
+            document.getElementById('reset-btn')?.addEventListener('click', resetFilters);
+            
+            document.getElementById('sort-price')?.addEventListener('click', () => {
+                sortBy = 'price';
+                filterRoutes();
+                showToastMessage('Сортировка по цене', 'info');
+            });
+            
+            document.getElementById('sort-rating')?.addEventListener('click', () => {
+                sortBy = 'rating';
+                filterRoutes();
+                showToastMessage('Сортировка по рейтингу', 'info');
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Транспорт — TravelLine</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .page-hero {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 32px;
+            padding: 3rem 2rem;
+            margin: 2rem 0;
+            text-align: center;
+            color: white;
+        }
+        .page-hero h1 {
+            color: white;
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+        }
+        .page-hero p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .transport-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin: 2rem 0 1.5rem;
+            flex-wrap: wrap;
+            background: white;
+            padding: 0.5rem;
+            border-radius: 60px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .tab-btn {
+            padding: 0.75rem 1.8rem;
+            background: none;
+            border: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 40px;
+            transition: all 0.2s;
+            color: #64748b;
+        }
+        .tab-btn i {
+            margin-right: 0.5rem;
+        }
+        .tab-btn.active {
+            background: #10b981;
+            color: white;
+            box-shadow: 0 2px 8px rgba(16,185,129,0.3);
+        }
+        .tab-btn:hover:not(.active) {
+            background: #f0fdf4;
+            color: #065f46;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .search-form {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 24px;
+            margin: 1rem 0 2rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .search-form input, .search-form select {
+            padding: 0.85rem 1.2rem;
+            border-radius: 60px;
+            border: 1.5px solid #e2e8f0;
+            flex: 1;
+            min-width: 150px;
+            font-size: 0.9rem;
+            background: #f8fafc;
+        }
+        .search-form input:focus, .search-form select:focus {
+            border-color: #10b981;
+            outline: none;
+            background: white;
+        }
+
+        .recommended-section {
+            margin: 2rem 0;
+        }
+        .recommended-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.2rem;
+            color: #065f46;
+            margin-bottom: 1rem;
+        }
+        .recommended-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.2rem;
+        }
+        .recommended-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #e2e8f0;
+        }
+        .recommended-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            border-color: #10b981;
+        }
+        .recommended-card .route-icon {
+            width: 50px;
+            height: 50px;
+            background: #f0fdf4;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #10b981;
+        }
+        .recommended-card .route-info {
+            flex: 1;
+        }
+        .recommended-card .route-info h4 {
+            margin: 0 0 0.2rem;
+            font-size: 1rem;
+            color: #065f46;
+        }
+        .recommended-card .route-info p {
+            margin: 0;
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+        .recommended-card .route-price {
+            font-weight: 700;
+            color: #10b981;
+            font-size: 1.1rem;
+        }
+
+        .transport-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            transition: all 0.2s;
+            border: 1px solid #e2e8f0;
+        }
+        .transport-card:hover {
+            border-color: #10b981;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .transport-info {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .transport-company {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .transport-company i {
+            font-size: 2rem;
+            color: #10b981;
+        }
+        .company-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #065f46;
+        }
+        .transport-time {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .transport-duration {
+            color: #64748b;
+            font-size: 0.85rem;
+        }
+        .transport-price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #10b981;
+        }
+        .btn-select {
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-select:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        /* Модальное окно бронирования билета */
+        .ticket-modal .modal-content {
+            max-width: 480px;
+            padding: 0;
+            overflow: hidden;
+        }
+        .ticket-modal-header {
+            background: linear-gradient(135deg, #10b981, #059669);
+            padding: 1.5rem;
+            text-align: center;
+            color: white;
+        }
+        .ticket-modal-header i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        .ticket-modal-header h2 {
+            color: white;
+            margin: 0;
+            font-size: 1.3rem;
+        }
+        .ticket-modal-body {
+            padding: 1.5rem;
+        }
+        .ticket-summary {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+        .ticket-summary p {
+            margin: 0.3rem 0;
+        }
+
+        @media (max-width: 768px) {
+            .transport-tabs {
+                border-radius: 20px;
+            }
+            .tab-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.8rem;
+            }
+            .transport-card {
+                flex-direction: column;
+                text-align: center;
+            }
+            .transport-info {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="header-placeholder"></div>
+
+    <main class="container">
+        <!-- ЗЕЛЕНЫЙ БЛОК-ШАПКА -->
+        <section class="page-hero">
+            <h1><i class="fas fa-plane"></i> Транспорт</h1>
+            <p>Авиабилеты, Ж/Д билеты, автобусы и аренда авто — выберите лучший способ путешествовать</p>
+        </section>
+
+        <!-- ВКЛАДКИ -->
+        <div class="transport-tabs">
+            <button class="tab-btn active" data-tab="flights"><i class="fas fa-plane"></i> Авиабилеты</button>
+            <button class="tab-btn" data-tab="trains"><i class="fas fa-train"></i> Ж/Д билеты</button>
+            <button class="tab-btn" data-tab="buses"><i class="fas fa-bus"></i> Автобусы</button>
+            <button class="tab-btn" data-tab="carrent"><i class="fas fa-car"></i> Аренда авто</button>
+        </div>
+
+        <!-- АВИАБИЛЕТЫ -->
+        <div class="tab-content active" id="flights">
+            <div class="search-form">
+                <input type="text" id="flight-from" placeholder="Откуда" value="Москва">
+                <input type="text" id="flight-to" placeholder="Куда">
+                <input type="date" id="flight-date">
+                <button class="btn-primary" onclick="searchFlights()"><i class="fas fa-search"></i> Найти</button>
+            </div>
+
+            <!-- Рекомендуемые рейсы -->
+            <div class="recommended-section">
+                <div class="recommended-title">
+                    <i class="fas fa-fire" style="color: #f59e0b;"></i>
+                    <span>Рекомендуемые направления</span>
+                </div>
+                <div class="recommended-grid" id="recommended-flights"></div>
+            </div>
+
+            <div id="flights-results"></div>
+        </div>
+
+        <!-- Ж/Д -->
+        <div class="tab-content" id="trains">
+            <div class="search-form">
+                <input type="text" id="train-from" placeholder="Откуда" value="Москва">
+                <input type="text" id="train-to" placeholder="Куда">
+                <input type="date" id="train-date">
+                <button class="btn-primary" onclick="searchTrains()"><i class="fas fa-search"></i> Найти</button>
+            </div>
+            <div class="recommended-section">
+                <div class="recommended-title"><i class="fas fa-star" style="color: #fbbf24;"></i><span>Популярные маршруты</span></div>
+                <div class="recommended-grid" id="recommended-trains"></div>
+            </div>
+            <div id="trains-results"></div>
+        </div>
+
+        <!-- АВТОБУСЫ -->
+        <div class="tab-content" id="buses">
+            <div class="search-form">
+                <input type="text" id="bus-from" placeholder="Откуда" value="Москва">
+                <input type="text" id="bus-to" placeholder="Куда">
+                <input type="date" id="bus-date">
+                <button class="btn-primary" onclick="searchBuses()"><i class="fas fa-search"></i> Найти</button>
+            </div>
+            <div id="buses-results"></div>
+        </div>
+
+        <!-- АРЕНДА АВТО -->
+        <div class="tab-content" id="carrent">
+            <div class="search-form">
+                <input type="text" id="car-city" placeholder="Город">
+                <input type="date" id="car-start">
+                <input type="date" id="car-end">
+                <button class="btn-primary" onclick="searchCars()"><i class="fas fa-search"></i> Найти</button>
+            </div>
+            <div id="cars-results"></div>
+        </div>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ДЛЯ БРОНИРОВАНИЯ БИЛЕТА -->
+    <div id="ticket-modal" class="modal ticket-modal">
+        <div class="modal-content">
+            <div class="ticket-modal-header">
+                <i class="fas fa-ticket-alt"></i>
+                <h2>Оформление билета</h2>
+            </div>
+            <div class="ticket-modal-body">
+                <div class="ticket-summary" id="ticket-summary"></div>
+                <form id="ticket-form">
+                    <input type="hidden" id="ticket-type">
+                    <input type="hidden" id="ticket-data">
+                    
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label><i class="fas fa-user"></i> ФИО пассажира</label>
+                        <input type="text" id="passenger-name" placeholder="Иванов Иван Иванович" required style="width:100%; padding:0.8rem; border-radius:12px; border:1px solid #e2e8f0;">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label><i class="fas fa-id-card"></i> Номер паспорта</label>
+                        <input type="text" id="passenger-passport" placeholder="1234 567890" required style="width:100%; padding:0.8rem; border-radius:12px; border:1px solid #e2e8f0;">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label><i class="fas fa-envelope"></i> Email</label>
+                        <input type="email" id="passenger-email" placeholder="mail@example.com" required style="width:100%; padding:0.8rem; border-radius:12px; border:1px solid #e2e8f0;">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label><i class="fas fa-phone"></i> Телефон</label>
+                        <input type="tel" id="passenger-phone" placeholder="+7 (999) 123-45-67" required style="width:100%; padding:0.8rem; border-radius:12px; border:1px solid #e2e8f0;">
+                    </div>
+                    <button type="submit" class="btn-primary btn-block" style="padding:0.9rem;">Оформить билет</button>
+                    <div id="ticket-message" class="message"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        // ДАННЫЕ ДЛЯ ТРАНСПОРТА
+        const flightsData = {
+            "Париж": [{ airline: "Air France", time: "09:00", duration: "4ч", price: 18500, flight: "AF101" }, { airline: "Aeroflot", time: "14:30", duration: "4ч 15м", price: 16500, flight: "SU245" }],
+            "Рим": [{ airline: "Italian Airlines", time: "08:15", duration: "3ч 45м", price: 14500, flight: "AZ300" }, { airline: "Aeroflot", time: "12:00", duration: "4ч", price: 15500, flight: "SU402" }],
+            "Стамбул": [{ airline: "Turkish Airlines", time: "07:00", duration: "3ч", price: 12500, flight: "TK412" }, { airline: "Pegasus", time: "15:30", duration: "3ч 15м", price: 10500, flight: "PC734" }],
+            "Токио": [{ airline: "Japan Airlines", time: "11:00", duration: "9ч", price: 45000, flight: "JL400" }, { airline: "Aeroflot", time: "23:00", duration: "9ч 30м", price: 42000, flight: "SU260" }],
+            "Лондон": [{ airline: "British Airways", time: "10:00", duration: "4ч", price: 22000, flight: "BA877" }, { airline: "Aeroflot", time: "18:00", duration: "4ч 15м", price: 19500, flight: "SU232" }],
+            "Дубай": [{ airline: "Emirates", time: "08:00", duration: "5ч", price: 28000, flight: "EK132" }, { airline: "Flydubai", time: "14:00", duration: "5ч 15м", price: 25000, flight: "FZ988" }],
+            "Бангкок": [{ airline: "Thai Airways", time: "09:00", duration: "8ч", price: 35000, flight: "TG416" }, { airline: "Aeroflot", time: "21:00", duration: "8ч 30м", price: 32000, flight: "SU274" }]
+        };
+
+        const recommendedFlights = [
+            { from: "Москва", to: "Париж", price: 16500, icon: "🇫🇷" },
+            { from: "Москва", to: "Рим", price: 14500, icon: "🇮🇹" },
+            { from: "Москва", to: "Стамбул", price: 10500, icon: "🇹🇷" },
+            { from: "Москва", to: "Лондон", price: 19500, icon: "🇬🇧" },
+            { from: "Москва", to: "Дубай", price: 25000, icon: "🇦🇪" },
+            { from: "Москва", to: "Токио", price: 42000, icon: "🇯🇵" }
+        ];
+
+        const trainsData = {
+            "Санкт-Петербург": [{ name: "Сапсан", time: "08:00", duration: "4ч", price: 3500, number: "781А" }, { name: "Ласточка", time: "12:30", duration: "5ч", price: 2500, number: "825Б" }],
+            "Нижний Новгород": [{ name: "Стриж", time: "09:00", duration: "4ч", price: 2800, number: "701Г" }],
+            "Казань": [{ name: "Двухэтажный", time: "10:00", duration: "11ч", price: 4200, number: "001М" }]
+        };
+
+        const recommendedTrains = [
+            { from: "Москва", to: "Санкт-Петербург", price: 2500 },
+            { from: "Москва", to: "Нижний Новгород", price: 2800 },
+            { from: "Москва", to: "Казань", price: 4200 }
+        ];
+
+        const busesData = {
+            "Владимир": [{ company: "Автолайн", time: "09:00", duration: "3ч", price: 800 }],
+            "Суздаль": [{ company: "Трансавто", time: "10:30", duration: "4ч", price: 950 }],
+            "Ярославль": [{ company: "ЯрАвто", time: "08:00", duration: "5ч", price: 1100 }]
+        };
+
+        const carsData = [
+            { name: "Economy", class: "Renault Logan / Hyundai Solaris", price: 1500, day: "день" },
+            { name: "Comfort", class: "Toyota Camry / Kia K5", price: 3000, day: "день" },
+            { name: "SUV", class: "Hyundai Tucson / Nissan Qashqai", price: 4000, day: "день" },
+            { name: "Premium", class: "BMW 5 / Mercedes E-Class", price: 7000, day: "день" }
+        ];
+
+        let currentTicket = null;
+
+        function renderRecommendedFlights() {
+            const container = document.getElementById('recommended-flights');
+            if (!container) return;
+            container.innerHTML = recommendedFlights.map(r => `
+                <div class="recommended-card" onclick="searchQuickFlight('${r.to}')">
+                    <div class="route-icon"><i class="fas fa-plane"></i></div>
+                    <div class="route-info">
+                        <h4>${r.from} → ${r.to}</h4>
+                        <p>от ${r.price.toLocaleString()} ₽</p>
+                    </div>
+                    <div class="route-price">→</div>
+                </div>
+            `).join('');
+        }
+
+        function renderRecommendedTrains() {
+            const container = document.getElementById('recommended-trains');
+            if (!container) return;
+            container.innerHTML = recommendedTrains.map(r => `
+                <div class="recommended-card" onclick="searchQuickTrain('${r.to}')">
+                    <div class="route-icon"><i class="fas fa-train"></i></div>
+                    <div class="route-info">
+                        <h4>${r.from} → ${r.to}</h4>
+                        <p>от ${r.price.toLocaleString()} ₽</p>
+                    </div>
+                    <div class="route-price">→</div>
+                </div>
+            `).join('');
+        }
+
+        function searchQuickFlight(to) {
+            document.getElementById('flight-to').value = to;
+            searchFlights();
+            document.querySelector('.tab-btn[data-tab="flights"]').click();
+        }
+
+        function searchQuickTrain(to) {
+            document.getElementById('train-to').value = to;
+            searchTrains();
+            document.querySelector('.tab-btn[data-tab="trains"]').click();
+        }
+
+        function searchFlights() {
+            const to = document.getElementById('flight-to')?.value;
+            const results = document.getElementById('flights-results');
+            if (!to || !flightsData[to]) {
+                results.innerHTML = '<p style="text-align:center; padding:2rem;">✈️ Введите город назначения (Париж, Рим, Стамбул, Токио, Лондон, Дубай, Бангкок)</p>';
+                return;
+            }
+            results.innerHTML = flightsData[to].map(f => `
+                <div class="transport-card">
+                    <div class="transport-info">
+                        <div class="transport-company">
+                            <i class="fas fa-plane"></i>
+                            <div>
+                                <div class="company-name">${f.airline}</div>
+                                <div class="transport-duration">Рейс ${f.flight}</div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="transport-time">${f.time}</div>
+                            <div class="transport-duration">🕒 ${f.duration}</div>
+                        </div>
+                        <div class="transport-price">${f.price.toLocaleString()} ₽</div>
+                    </div>
+                    <button class="btn-select" onclick="openTicketModal('flight', '${f.airline}', '${f.flight}', ${f.price}, '${to}')">Выбрать</button>
+                </div>
+            `).join('');
+        }
+
+        function searchTrains() {
+            const to = document.getElementById('train-to')?.value;
+            const results = document.getElementById('trains-results');
+            if (!to || !trainsData[to]) {
+                results.innerHTML = '<p style="text-align:center; padding:2rem;">🚆 Введите город (Санкт-Петербург, Нижний Новгород, Казань)</p>';
+                return;
+            }
+            results.innerHTML = trainsData[to].map(t => `
+                <div class="transport-card">
+                    <div class="transport-info">
+                        <div class="transport-company">
+                            <i class="fas fa-train"></i>
+                            <div>
+                                <div class="company-name">${t.name}</div>
+                                <div class="transport-duration">Поезд ${t.number}</div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="transport-time">${t.time}</div>
+                            <div class="transport-duration">🕒 ${t.duration}</div>
+                        </div>
+                        <div class="transport-price">${t.price.toLocaleString()} ₽</div>
+                    </div>
+                    <button class="btn-select" onclick="openTicketModal('train', '${t.name}', '${t.number}', ${t.price}, '${to}')">Выбрать</button>
+                </div>
+            `).join('');
+        }
+
+        function searchBuses() {
+            const to = document.getElementById('bus-to')?.value;
+            const results = document.getElementById('buses-results');
+            if (!to || !busesData[to]) {
+                results.innerHTML = '<p style="text-align:center; padding:2rem;">🚌 Введите город (Владимир, Суздаль, Ярославль)</p>';
+                return;
+            }
+            results.innerHTML = busesData[to].map(b => `
+                <div class="transport-card">
+                    <div class="transport-info">
+                        <div class="transport-company">
+                            <i class="fas fa-bus"></i>
+                            <div>
+                                <div class="company-name">${b.company}</div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="transport-time">${b.time}</div>
+                            <div class="transport-duration">🕒 ${b.duration}</div>
+                        </div>
+                        <div class="transport-price">${b.price.toLocaleString()} ₽</div>
+                    </div>
+                    <button class="btn-select" onclick="openTicketModal('bus', '${b.company}', '', ${b.price}, '${to}')">Выбрать</button>
+                </div>
+            `).join('');
+        }
+
+        function searchCars() {
+            const city = document.getElementById('car-city')?.value || 'Москва';
+            const results = document.getElementById('cars-results');
+            results.innerHTML = carsData.map(c => `
+                <div class="transport-card">
+                    <div class="transport-info">
+                        <div class="transport-company">
+                            <i class="fas fa-car"></i>
+                            <div>
+                                <div class="company-name">${c.name}</div>
+                                <div class="transport-duration">${c.class}</div>
+                            </div>
+                        </div>
+                        <div class="transport-price">${c.price.toLocaleString()} ₽ / ${c.day}</div>
+                    </div>
+                    <button class="btn-select" onclick="showToast('Аренда авто в разработке', 'info')">Забронировать</button>
+                </div>
+            `).join('');
+        }
+
+        function openTicketModal(type, name, number, price, destination) {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user) {
+                showToast('Войдите в аккаунт для покупки билета', 'error');
+                setTimeout(() => openModal('login-modal'), 1500);
+                return;
+            }
+
+            currentTicket = { type, name, number, price, destination };
+            
+            document.getElementById('ticket-summary').innerHTML = `
+                <p><strong>${type === 'flight' ? '✈️ Авиабилет' : type === 'train' ? '🚆 Ж/Д билет' : '🚌 Автобусный билет'}</strong></p>
+                <p>${type === 'flight' ? 'Авиакомпания' : type === 'train' ? 'Поезд' : 'Перевозчик'}: ${name} ${number ? '('+number+')' : ''}</p>
+                <p>Направление: ${destination}</p>
+                <p><strong>Цена: ${price.toLocaleString()} ₽</strong></p>
+            `;
+            
+            document.getElementById('passenger-name').value = user.name || '';
+            document.getElementById('passenger-email').value = user.email || '';
+            
+            openModal('ticket-modal');
+        }
+
+        document.getElementById('ticket-form')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('passenger-name').value;
+            const passport = document.getElementById('passenger-passport').value;
+            const email = document.getElementById('passenger-email').value;
+            const phone = document.getElementById('passenger-phone').value;
+            
+            if (!name || !passport || !email || !phone) {
+                document.getElementById('ticket-message').innerHTML = 'Заполните все поля';
+                document.getElementById('ticket-message').className = 'message error';
+                return;
+            }
+            
+            const booking = {
+                id: Date.now(),
+                type: currentTicket.type,
+                name: currentTicket.name,
+                number: currentTicket.number,
+                price: currentTicket.price,
+                destination: currentTicket.destination,
+                passengerName: name,
+                passengerPassport: passport,
+                passengerEmail: email,
+                passengerPhone: phone,
+                bookingDate: new Date().toISOString(),
+                userEmail: JSON.parse(localStorage.getItem('currentUser'))?.email
+            };
+            
+            let bookings = JSON.parse(localStorage.getItem('ticketBookings')) || [];
+            bookings.push(booking);
+            localStorage.setItem('ticketBookings', JSON.stringify(bookings));
+            
+            document.getElementById('ticket-message').innerHTML = 'Билет успешно оформлен!';
+            document.getElementById('ticket-message').className = 'message success';
+            
+            setTimeout(() => {
+                closeModal('ticket-modal');
+                document.getElementById('ticket-form').reset();
+                document.getElementById('ticket-message').innerHTML = '';
+                showToast('Билет приобретен! Информация в профиле', 'success');
+            }, 1500);
+        });
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            toast.style.background = type === 'success' ? '#10b981' : '#ef4444';
+            toast.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // Табы
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderRecommendedFlights();
+            renderRecommendedTrains();
+        });
+    </script>
+</body>
+</html>
